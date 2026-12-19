@@ -282,6 +282,22 @@ IF_WE_NEED += (r'|(?:^|(?<=[.!?;:] ))for (?:any |some )?' + MORE + r'\b'
                # information" still asks.
                r'|\b(?:if|should) you (?:have (?:any )?(?:further |additional |other |more )?(?:questions|concerns|queries|comments),? (?:or|and) )?'
                r'(?:need|require|want|would like|wish(?: to (?:have|receive|obtain|know))?) (?:any |some )?' + MORE + r'\b')
+# A demand that waits on a condition of yours asks for nothing now (ASKS_FOR_MORE reads the demand alone). "Should you
+# nevertheless have reason to believe that we hold personal data relating to you, we would ask you to provide further
+# details" follows "we do not hold any personal data relating to you"; "if you believe this determination was made in
+# error, please respond with detailed information" invites an appeal; "if you have made a request to disclose
+# information, we require additional information" is about a request you did not make; "in some cases, we may require
+# additional information" says it might happen. Each is set aside to the end of its sentence; the first only where what it
+# asks for is more information in general: "if you believe we hold other information, please provide your postal address"
+# names the one detail they search on, and that is a demand. "If you want us to delete
+# it, we need additional information" still asks: wanting the deletion is the request itself.
+# To the end of the sentence, or to a new clause that may ask on its own: "..., and we need your phone number".
+TO_THE_END = r'(?:(?!,? (?:and|but|however) (?:we|you|please|our|kindly)\b)[^.!?;])*'
+IF_WE_NEED += (r'|\b(?:if|should) you (?:nevertheless |still |do )?(?:have (?:any |good )?reason to (?:believe|think|suspect)|believe|think|suspect|feel)\b'
+               + r'(?=' + TO_THE_END + r'\b' + GIVE + r'\b' + TO_THE_END + r'\b(?:further|additional|more|other|detailed|supporting) (?:details|information|evidence)\b)' + TO_THE_END
+               + r'|\bif you (?:have |had )?(?:made|submitted|sent|are making) (?:a |an )?requests? (?:to (?:disclose|know|access|receive|obtain)|for (?:access|disclosure|a copy))\b' + TO_THE_END
+               + r'|\b(?:in (?:some|certain|rare|limited) (?:cases|circumstances|instances)|where (?:necessary|needed|appropriate|required)|if (?:necessary|needed)|when (?:necessary|needed)|occasionally|sometimes),? '
+               r'(?:[\w-]+ ){0,2}?(?:may|might|could) (?:also )?(?:need|require|request|ask(?: you)? for)\b' + TO_THE_END)
 SET_ASIDE = {'done': NOT_SAID + '|' + NOT_YET + '|' + NOTHING_FOUND + '|' + PROMISED + '|' + WILL_TELL, 'wants_details': IF_WE_NEED, 'refused': NOT_YET + '|' + STILL_OPEN,
              'no_record': NO_RECORD_OF_US, 'use_form': NEXT_TIME}
 SET_ASIDE['suppressed'] = SET_ASIDE['done'] + r'|\bwhether\b[^.!?;]*'
