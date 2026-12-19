@@ -65,7 +65,8 @@ OWNS = r'(?:owns?|controls?|(?:has|have) access to|possess(?:es)?)'
 # What a broker's reply usually means. Checked in this order; the first match wins.
 REPLY_RULES = [
     ('bounced', r'\b(?:undeliverable|delivery (?:status notification|has failed|failed|incomplete)|could ?n[o\']t be delivered|undelivered mail returned|failed permanently|host or domain name not found|address (?:not found|couldn\'?t be found)|mailbox (?:unavailable|not found|is full)|user unknown|no such (?:user|recipient|address)|recipient address rejected|mailer-daemon)\b'),
-    ('done', r'\b(?:has|have) (?:now |since |already )?been (?:deleted|removed|erased|processed|completed)\b|\b(?:we have|we\'ve) (?:now |since |already )?(?:deleted|removed|erased|completed|processed)\b|\bwe (?:deleted|removed|erased)\b|\b(?:was|were) (?:deleted|removed|erased)\b|\bsuccessfully (?:deleted|removed|processed)\b|\brequest (?:is|has been) complete|\byour (?:personal )?(?:information|data|records?) (?:has|have) been (?:successfully )?expunged\b'),
+    # A deletion they state. "Processed" and "completed" say less and are read further down, after the demands.
+    ('done', r'\b(?:has|have) (?:now |since |already )?been (?:deleted|removed|erased)\b|\b(?:we have|we\'ve) (?:now |since |already )?(?:deleted|removed|erased)\b|\bwe (?:deleted|removed|erased)\b|\b(?:was|were) (?:deleted|removed|erased)\b|\bsuccessfully (?:deleted|removed)\b|\byour (?:personal )?(?:information|data|records?) (?:has|have) been (?:successfully )?expunged\b'),
     ('use_form', r'\bto submit (?:a |your )?(?:data )?(?:deletion|privacy|removal) request,? (?:please )?click (?:on )?the following link\b'),
     ('click_link', r'\b(?:click|follow|open|use) (?:on )?(?:the|this) (?:following )?(?:link|button)\b|\bverification (?:link|code)\b|\b(?:verify|confirm) your e-?mail\b|\b(?:verify|confirm)\b[^.!?]{0,60}\b(?:link|button)\b'),
     ('wants_id', r'\b(?:government[- ]issued|photo id|driver\'?s licen[cs]e|passport|identity document|proof of identity|copy of (?:your )?id|notari[sz]ed|power of attorney)\b'),
@@ -120,6 +121,10 @@ REPLY_RULES = [
     ('done', r'\b(?:(?:this|your|the) (?:(?:privacy|deletion|removal|erasure|data) )?request (?:was|has (?:now )?been) (?:fully |successfully )?honou?red'
              r'|we(?: have|[\'’]ve) (?:now )?(?:fully |successfully )?honou?red (?:this|your|the) (?:(?:privacy|deletion|removal|erasure|data) )?request)'
              r'(?= *(?:[.!?;]|$))'),
+    # "Your request has been processed" is done too, but it names no deletion, and a reply that goes on to ask for an ID, a
+    # click or more details is not finished: "processed. We require a copy of your ID" closed the request before the demand
+    # was read. Read here for the same reason as "honored", so a demand or a reply that nothing is held comes first.
+    ('done', r'\b(?:has|have) (?:now |since |already )?been (?:processed|completed)\b|\b(?:we have|we\'ve) (?:now |since |already )?(?:completed|processed)\b|\bsuccessfully processed\b|\brequest (?:is|has been) complete'),
     # Issue 173: "you have reached the incorrect email address ... removal requests should be directed to privacy.compliance@...".
     # Only requests "should be directed to" it: "questions should be directed to support@" closes many receipts and moves nothing.
     ('moved', r'\b(?:instead|no longer (?:monitored|used|in use|active)|not monitored|new (?:e-?mail )?address|(?:send|direct|forward|submit|resubmit) (?:your|this|the|all|any|such)\b[^.!?]{0,60}\bto'
@@ -217,6 +222,11 @@ STILL_OPEN = r'[^.!?;]*' + STILL_OPEN_WORDS + r'[^.!?;]*'
 # "Your request has been processed and your record will be removed within 30 days" is a promise, not a deletion:
 # nothing is gone yet, so the request stays open and is chased like any other.
 PROMISED = r'\b(?:processed|completed?|actioned)\b(?:(?!delet|remov|eras|suppress)[^!?]){0,120}?\b(?:if (?:present|found|it exists)|will be (?:deleted|removed|erased|suppressed)|(?:will|[\'’]ll|shall) (?:delete|remove|erase|suppress)|within \d+ (?:business |calendar |working )?days)\b'
+# "Your request has been processed to the extent we hold data about you" and "... completed, if we have any records" say
+# only what would have happened. Set aside from the claim to the condition, in the same sentence; "processed to the extent
+# required by law" holds nothing back and stays done.
+ONLY_IF_HELD = (r'\b(?:processed|completed?)\b[^.!?;]{0,80}?\b(?:if|to the extent(?: that)?) (?:any|there (?:is|are|was|were)|(?:we|they|it|our [\w-]+) '
+                r'(?:holds?|held|have|has|had|maintain\w*|stores?|stored|possess\w*|keeps?|kept|retain\w*))\b')
 # Issue 111: a deletion they cannot vouch for, that only may have happened, or that depends on whether they held anything
 # says nothing happened. "We cannot confirm that your data has been deleted", "it may have been removed" and "if we hold
 # any records, they have been deleted" are set aside to the end of their sentence; "we can confirm it has been deleted" stays.
@@ -321,7 +331,7 @@ IF_WE_NEED += (r'|\b(?:if|should) you (?:nevertheless |still |do )?(?:have (?:an
                + r'|\bif you (?:have |had )?(?:made|submitted|sent|are making) (?:a |an )?requests? (?:to (?:disclose|know|access|receive|obtain)|for (?:access|disclosure|a copy))\b' + TO_THE_END
                + r'|\b(?:in (?:some|certain|rare|limited) (?:cases|circumstances|instances)|where (?:necessary|needed|appropriate|required)|if (?:necessary|needed)|when (?:necessary|needed)|occasionally|sometimes),? '
                r'(?:[\w-]+ ){0,2}?(?:may|might|could) (?:also )?(?:need|require|request|ask(?: you)? for)\b' + TO_THE_END)
-SET_ASIDE = {'done': NOT_SAID + '|' + NOT_YET + '|' + NOTHING_FOUND + '|' + PROMISED + '|' + WILL_TELL, 'wants_details': IF_WE_NEED, 'refused': NOT_YET + '|' + STILL_OPEN,
+SET_ASIDE = {'done': NOT_SAID + '|' + NOT_YET + '|' + NOTHING_FOUND + '|' + PROMISED + '|' + ONLY_IF_HELD + '|' + WILL_TELL, 'wants_details': IF_WE_NEED, 'refused': NOT_YET + '|' + STILL_OPEN,
              'no_record': NO_RECORD_OF_US, 'use_form': NEXT_TIME}
 SET_ASIDE['suppressed'] = SET_ASIDE['done'] + r'|\bwhether\b[^.!?;]*'
 # What rules a reading out wherever it is said in the reply. Both close a request, and a wrong close costs far more than a

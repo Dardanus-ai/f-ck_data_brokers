@@ -1227,6 +1227,31 @@ class ReplyTests(FdbCase):
                      'We no longer own the databases. We are still checking our other systems.'):
             self.assertNotEqual(replies.classify(text), 'no_record', text)
 
+    def test_processed_closes_nothing_that_still_asks_or_depends_on_what_they_hold(self):
+        # "Processed" and "completed" name no deletion. They were read before any demand, so a reply that went on to ask
+        # for an ID, a click or more details closed the request, and so did one that was processed only "if we hold" data.
+        for text, kind in {
+            'Your request has been processed. We require a copy of your government-issued ID.': 'wants_id',
+            'Your request has been processed. Please click the link below to verify your email.': 'click_link',
+            'Your request has been processed in part. Please provide your date of birth.': 'wants_details',
+            'We have processed your request. To locate your records, we need additional information.': 'wants_details',
+            'Thank you. Your request is complete. Click the link below to verify your email.': 'click_link',
+            # What still reads as done.
+            'Your request has been processed.': 'done',
+            'Thank you for contacting us. Your request has been processed.': 'done',
+            'We have completed your deletion request.': 'done',
+            'Your request has been processed to the extent required by law.': 'done',
+            'Your request has been processed. For any future requests, please use our web form.': 'done',
+            'Your data has been deleted. To verify, we sent a verification link to your email.': 'done',
+            'Your request has been processed and your record will be removed within 30 days.': 'received',
+        }.items():
+            self.assertEqual(replies.classify(text), kind, text)
+        for text in ('Your request has been processed to the extent we hold data about you.',
+                     'Your request has been processed if we hold any data about you.',
+                     'We have processed your request to the extent that we hold any of your information.',
+                     'Your request has been completed, if we have any records about you.'):
+            self.assertNotEqual(replies.classify(text), 'done', text)
+
     def test_a_demand_for_details_is_read_however_it_is_asked(self):
         # "Additional information" counts in a sentence that asks for it, whoever asks and in whichever voice.
         for text in ('Additional information is required to process your request.', 'Further information is needed to verify your identity.',
