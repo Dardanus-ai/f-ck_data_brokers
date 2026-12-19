@@ -81,7 +81,9 @@ REPLY_RULES = [
     ('wants_details', r'\b(?:insufficient|not (?:have )?(?:sufficient|enough)|(?:do|does) not have (?:sufficient|enough)) information\b'
                       r'|\b(?:please (?:provide|reply with|send)|and reply with your)\b[^.!?]{0,80}\b(?:date of birth|address|phone|full name)\b'
                       r'|\bwe(?: will|[\'’]ll)? (?:need|require) (?:your|the|you to provide)\b[^.!?]{0,40}?\b(?:date of birth|address|phone|full name)\b'
-                      r'|\b(?:need|have) to (?:gather|collect|obtain) (?:a few |some )?(?:extra|additional|more|further) details\b|\bplease (?:respond|reply) with the (?:following )?(?:information|details)\b'),
+                      r'|\b(?:need|have) to (?:gather|collect|obtain) (?:a few |some )?(?:extra|additional|more|further) details\b|\bplease (?:respond|reply) with the (?:following )?(?:information|details)\b'
+                      # Issue 199: "please provide the information below that applies to your relationship with [company]".
+                      r'|\bplease (?:provide|send|give)(?: us)? the (?:following (?:information|details)|(?:information|details) below)\b'),
     # A scoped search or one still in progress cannot settle the whole request.
     ('no_record', r'\b(?:we )?do not hold (?:you|your personal data) on our database(?= *(?:[.!?;]|$))'
                   r'|\b(?:do|does) not (?:have|hold) any (?:matching (?:records?|data|information)|personal (?:records?|data|information) (?:about|on|for|relating to) you)(?= *(?:[.!?;]|$))'
@@ -115,6 +117,15 @@ REPLY_RULES = [
     # Issue 199: "No data found based on the identifiers you provided", with the noun first. Only a finished search that
     # names what was searched for: "no data was found yet" is set aside above, and bare "no data" may be about the letter.
     ('no_record', r'\bno (?:personal )?(?:data|information|records?) (?:was |were )?(?:found|located|identified)(?: (?:in|on|within) (?:our|its|their) (?:systems?|records|databases?|files))? (?:based on|for|matching|associated with) (?:the |your )?(?:identifiers|details|information|name|e-?mail address(?:es)?|data) (?:you )?(?:provided|gave|supplied|sent)\b'),
+    # Issue 199: "[Company] does not maintain any report related to you or that includes your personal information", and
+    # "we do not have a name-based consumer record that can be located, deleted, or placed on a permanent suppression list
+    # using the personal identifiers provided in your request". A report or record about you, to the end of the sentence, or
+    # one that cannot be found with what you gave them: "we do not maintain any records of your request" is about the
+    # letter, "any report related to you for longer than 30 days" still keeps one, and a search "yet" or "so far" goes on.
+    ('no_record', r'\b(?:do|does) not (?:currently )?(?:maintain|keep|have|hold) any (?:consumer )?(?:reports?|records?|files?|profiles?) (?:related to|relating to|about|on|concerning) you'
+                  r'(?: or (?:that )?(?:includes?|contains?) (?:any of )?your (?:personal )?(?:data|information))?(?= *(?:[.!?;]|$))'
+                  r'|\b(?:do|does) not (?![^.!?;]{0,300}?\b(?:yet|so far|still)\b)(?:have|hold|maintain) (?:a|any) (?:[\w-]+ ){0,2}?records? that (?:can|could) be (?:located|found|identified|matched)\b'
+                  r'[^.!?;]{0,120}?\b(?:using|with|from|based on) (?:the|your) (?:personal )?(?:identifiers|details|information) (?:you )?(?:provided|gave|supplied|sent)\b'),
     # Issue 199: "Your request has been honored" says it is done. Read here, after the demands and what says nothing is held,
     # and only where the sentence ends: "honored to the extent we hold data", "honored in part" and "honored, and it will be
     # deleted within 30 days" say less.
@@ -150,7 +161,7 @@ REPLY_RULES = [
     # removal from our portal" is a receipt, so words between "complete the" and "form" count only at the start.
     ('use_form', r'\b(?:web ?form|online form|our form|privacy (?:portal|center|request page)|opt[- ]?out (?:form|page|portal)|submit (?:your|the|a) request (?:through|via|using|at|on)|complete (?:the|our) (?:form|portal)|(?:^|(?<=[.!?:;)] ))complete (?:the|our) (?:[\w-]+ ){1,5}?(?:form|portal)|(?:do|does) not (?:accept|process)[^.!?]{0,60}(?:by|via|through|over) e-?mail|(?:sent|submitted|received) (?:by|via|through) e-?mail (?:are|is) not (?:processed|accepted)|not intended for privacy[- ]related requests|not an? (?:approved|accepted|valid|designated) (?:method|channel|way|address) (?:for|of|to) submit(?:ting)?|not monitored)\b|\b(?:this|the|our) (?:e-?mail address|address|inbox|mailbox)\b[^.!?]{0,40}\b(?:does not|cannot|will not) (?:accept|process|take)\b|\b(?:please|you (?:must|need to|will need to|have to))\b[^.!?]{0,80}\b(?:use|complete|submit|fill (?:in|out))\b[^.!?]{0,60}\b(?<!contact )(?:form|portal|privacy (?:choices|cent(?:er|re)))\b|\b(?:to|can|may) (?:opt[- ]?out|submit (?:a|your) request|exercise your (?:privacy )?rights)\b[^.!?]{0,80}\b(?:visit|go to|use|using)\b|\bplease visit\b[^.!?]{0,80}\b(?:opt[- ]?out|privacy|request)'),
     ('use_form', FORM_REDIRECT),
-    ('refused', r'\b(?:unable to (?:process|verify|honou?r|complete|fulfil)|cannot (?:process|verify|honou?r|complete|fulfil)|can\'?t (?:process|verify)|(?:is|has been|are) (?:denied|declined|rejected)|we (?:deny|decline)|we (?:reject|refuse) (?:your|the|this|that|such|any|all)(?: [\w\'-]+){0,3}? (?:requests?|submissions?|inquir(?:y|ies)|enquir(?:y|ies)|applications?|demands?)\b|we(?: are|[\'’]re) (?:denying|declining|rejecting|refusing)(?: (?:your|the|this|that|such|any|all))?(?: [\w\'-]+){0,3}? (?:requests?|submissions?|inquir(?:y|ies)|enquir(?:y|ies)|applications?|demands?)\b|not (?:subject to|covered by|applicable)|does not apply|exempt|(?:only|solely) (?:to|for) residents|will not be (?:taking action|acting) on)\b|\b(?:have|has) not (?:been )?(?:deleted|removed|erased|processed)\b|\bcannot be (?:deleted|removed|erased|processed|completed|honou?red)\b'),
+    ('refused', r'\b(?:unable to (?:process|verify|honou?r|complete|fulfil)|cannot (?:process|verify|honou?r|complete|fulfil)|can\'?t (?:process|verify)|(?:is|has been|are) (?:denied|declined|rejected)|we (?:deny|decline)|we (?:reject|refuse) (?:your|the|this|that|such|any|all)(?: [\w\'-]+){0,3}? (?:requests?|submissions?|inquir(?:y|ies)|enquir(?:y|ies)|applications?|demands?)\b|we(?: are|[\'’]re) (?:denying|declining|rejecting|refusing)(?: (?:your|the|this|that|such|any|all))?(?: [\w\'-]+){0,3}? (?:requests?|submissions?|inquir(?:y|ies)|enquir(?:y|ies)|applications?|demands?)\b|not (?:subject to|covered by|applicable)|does not apply|exempt|(?:only|solely) (?:to|for) residents|will not be (?:taking action|acting) on|(?:have|has|had|was|were) (?:now )?(?:been )?(?:closed|cancell?ed)\b[^.!?;]{0,40}?\bwithout (?:taking|having taken) (?:any )?action)\b|\b(?:have|has) not (?:been )?(?:deleted|removed|erased|processed)\b|\bcannot be (?:deleted|removed|erased|processed|completed|honou?red)\b'),
     ('suppressed', SUPPRESSION),
     ('received', r'^(?:just )?confirming that we got your (?:privacy |deletion )?request\b'
                  r'|\byour (?:privacy |deletion )?requests? will be reviewed and processed separately\b'),
@@ -263,6 +274,9 @@ HEDGED = r'\b(?:cannot|can ?not|can[\'’]?t|could ?n[o\'’]?t|unable to|not ab
 SEARCH_CONTINUES = (r'\b(?:we(?: are|[\'’]re)|our team is) (?:still )?(?:checking|searching|investigating|reviewing)\b'
                     # An offer such as "send us more details and we will check further" is conditional.
                     r'|(?:^|(?<=[.!?;] ))we(?: will|[\'’]ll| continue to) (?:also |then |continue to )?(?:check|search|investigate|review)\b'
+                    # "If you believe this decision is in error, you may appeal ... We will review your concerns and respond in
+                    # writing" offers to hear an appeal (issue 199); it is not a search that goes on.
+                    r'(?! (?:your|the|any|this|that) (?:concerns?|appeals?|objections?|complaints?|disputes?)\b)'
                     r'|\b(?:search|investigation|review) (?:continues|is (?:still )?(?:ongoing|in progress|underway))\b'
                     r'|\b(?:request|case) (?:remains|is still) open\b')
 # "If you received an SMS on an Italian number, reply with that number. We will check which campaign it belongs to": a check

@@ -1251,6 +1251,37 @@ class ReplyTests(FdbCase):
                      'We will no longer possess personal information from our data broker activities after the sale closes.'):
             self.assertNotEqual(replies.classify(text), 'no_record', text)
 
+    def test_no_report_an_appeal_offer_a_questionnaire_and_a_lapsed_request_from_issue_199(self):
+        # A company that keeps no report on you read as a refusal, and one with no record it could find read as a receipt,
+        # because its offer to hear an appeal was taken for a search still going on. A questionnaire about how you dealt
+        # with the company read as a link to click, and a request closed without action read as a receipt. Names made up.
+        no_report = 'Based on the information you provided, Example Reports does not maintain any report related to you or that includes your personal information.'
+        no_name = ('We do not have a name-based consumer record that can be located, deleted, or placed on a permanent suppression '
+                   'list using the personal identifiers provided in your request.')
+        for text, kind in {
+            no_report: 'no_record',
+            no_report + ' This is our final response and, unless we hear from you otherwise, will consider this matter closed.': 'no_record',
+            no_name: 'no_record',
+            no_name + ' If you believe this decision is in error, you may appeal by replying to this email explaining the basis '
+                      'for your request. We will review your concerns and respond in writing.': 'no_record',
+            'Please provide the information below that applies to your relationship or interaction with Example Consulting.': 'wants_details',
+            'Thank you for your request. Please provide the following information so we can locate you.': 'wants_details',
+            'Your deletion privacy request was not confirmed within 72 hours, so we have closed it without taking any action.': 'refused',
+            # A search that goes on is still provisional, and a demand beside it still wins.
+            'We did not find any records. We will review our other systems.': 'received',
+            no_report + ' Please click the link below to verify your email.': 'click_link',
+        }.items():
+            self.assertEqual(replies.classify(text), kind, text)
+        for text in ('We do not maintain any records of your request.',
+                     'We do not maintain any report related to you for longer than 30 days.',
+                     'We do not have a record that can be located yet using the identifiers you provided.',
+                     'If we do not have a record that can be located using the identifiers you provided, we will tell you.',
+                     'We do not have a record that can be located using the identifiers you provided. We are still checking our archives.'):
+            self.assertNotEqual(replies.classify(text), 'no_record', text)
+        for text in ('If it is not confirmed within 72 hours, we will close it without taking any action.',
+                     'Your ticket has been closed without any further action required from you.'):
+            self.assertNotEqual(replies.classify(text), 'refused', text)
+
     def test_processed_closes_nothing_that_still_asks_or_depends_on_what_they_hold(self):
         # "Processed" and "completed" name no deletion. They were read before any demand, so a reply that went on to ask
         # for an ID, a click or more details closed the request, and so did one that was processed only "if we hold" data.
