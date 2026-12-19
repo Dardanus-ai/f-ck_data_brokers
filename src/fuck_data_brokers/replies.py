@@ -400,6 +400,16 @@ NOT_IF = {'done': DENIED + '|' + HEDGED, 'no_record': HEDGED + '|' + SEARCH_CONT
 IF_NO_ANSWER = (r'\bif (?:you|we) (?:do not|don\'?t|does not|doesn\'?t|did not|didn\'?t)(?:,| (?:reply|respond|verify|confirm|answer|complete|provide|hear|receive)\w*\b)'
                 r'|\bif we (?:receive|hear) no\b|(?:^|(?<=[.!?;:])) *without (?:a|your) (?:reply|response)\b')
 IF_NO_ANSWER = '(?:' + IF_NO_ANSWER + r')[^.!?;]{0,200}'
+# "No part of the request is declined", "nothing in this request was refused" and "none of your requests were rejected"
+# deny a refusal; "state the specific reason any part of the request is declined" asks about one (words a reply may quote
+# back). Each is taken out to the end of its sentence before a refusal is looked for. The denial stops at a comma or a new
+# clause: "none of it was kept, and your request has been declined" still refuses.
+REFUSED_WORD = r'(?:is|are|was|were|has been|have been|had been|will be) (?:refused|denied|declined|rejected)\b'
+NONE_REFUSED = (r'\b(?:no (?:part|portion|aspect|element)|nothing|none|not (?:one|any part))\b'
+                r'(?:(?!\b(?:and|but|however|so|because|although)\b)[^.!?;,]){0,80}?\b' + REFUSED_WORD
+                + r'|\b(?:state|explain|give|tell|provide|set out|specify|let (?:me|us) know)(?: (?:me|us))? (?:the |a |any )?(?:specific |exact )?reasons? (?:why |that )?'
+                r'(?:it|this|that|any part of [^.!?;,]{0,60}?|(?:the|your|this|my) (?:[\w-]+ ){0,2}?requests?) ' + REFUSED_WORD)
+NONE_REFUSED = '(?:' + NONE_REFUSED + r')[^.!?;]{0,200}'
 # The local part of a mailbox meant for privacy requests, when a reply lists one per team.
 PRIVACY_INBOX = r'(?:privacy|dpo|gdpr|ccpa|dsar|dsr|data[._-]?(?:protection|privacy|requests?)|opt-?out|removals?)[\w.+-]*@'
 
@@ -410,8 +420,8 @@ def set_aside(kind, flat):
     square: that pattern looks ahead to the end of the sentence from every letter, so a long reply with no full stops
     (a table, a footer, a pasted log) held up everything behind it. Here each sentence is asked once where its last
     still-open word is; before that word the pattern always matches where it stands, and after it only a "once ..."
-    clause can. A warning about a missing answer (IF_NO_ANSWER) is taken out first; it starts at a fixed phrase and
-    stops within its sentence, so it adds no square time."""
+    clause can. A warning about a missing answer (IF_NO_ANSWER) and a refusal denied or asked about (NONE_REFUSED) are
+    taken out first; each starts at a fixed phrase and stops within its sentence, so they add no square time."""
     if kind == 'done':  # a sale opt-out alone leaves the deletion open (issue 136)
         flat = ''.join(piece for piece in re.split('(' + LIST_SENTENCE + ')', flat)
                        if not (re.search(SALE_ONLY, piece) and not re.search(DELETION_WORDS, piece)))
@@ -419,7 +429,7 @@ def set_aside(kind, flat):
             return ''  # "request completed" alongside a suppression is still only a suppression
     if kind != 'refused':
         return re.sub(SET_ASIDE[kind], ' ', flat)
-    flat = re.sub(IF_NO_ANSWER, ' ', flat)
+    flat = re.sub(NONE_REFUSED, ' ', re.sub(IF_NO_ANSWER, ' ', flat))
     either, not_yet, out = re.compile(SET_ASIDE['refused']), re.compile(NOT_YET), []
     for piece in re.split(r'([.!?;])', flat):
         last, at = max((found.start() for found in re.finditer(STILL_OPEN_WORDS, piece)), default=-1), 0

@@ -1399,8 +1399,20 @@ class ReplyTests(FdbCase):
                      'Your reply declines this request.',
                      'You have declined this request.',
                      'If the request is still refused after that date, I will file a complaint about this refusal.',
-                     'We will decline requests that are incomplete.'):
+                     'We will decline requests that are incomplete.',
+                     # A refusal word that is denied, or asked about in words quoted back, to the end of its sentence.
+                     'No part of the request is declined.',
+                     'Nothing in this request was declined.',
+                     'No part of your request has been refused, and we have deleted your data.',
+                     'None of your requests were rejected.',
+                     'Please state the specific reason any part of the request is declined.',
+                     'Tell me the reason it is declined.'):
             self.assertNotEqual(replies.classify(text), 'refused', text)
+        # The denial stops at a comma or a new clause; a refusal after it still counts.
+        for text in ('None of the exemptions apply, and your request has been declined.',
+                     'None of the exemptions apply; your request is declined.',
+                     'For the reasons above, your request has been declined.'):
+            self.assertEqual(replies.classify(text), 'refused', text)
         for text in ('Your information is not in our system yet.',
                      'If your information is not in our system, we will tell you.',
                      'The details you provided do not match any records in our system, so we cannot verify you.',
