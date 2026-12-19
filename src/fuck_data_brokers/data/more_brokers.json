@@ -688,16 +688,6 @@
    "rights_url": "https://www.dnb.com/sv-se/varfor-dnb/dataskydd/personuppgifter/personuppgifter-mia.html"
   },
   {
-   "name": "Mdeg Limited",
-   "email": "compliance@mdeg.co.uk",
-   "website": "https://mdeg.co.uk",
-   "evidence": "https://mdeg.co.uk/privacy-policy/",
-   "only": [
-    "uk"
-   ],
-   "checked": "2026-12-02"
-  },
-  {
    "name": "Media Information Systems Deutschland GmbH",
    "email": "datenschutz@mismail.de",
    "website": "https://www.mediainformationsystems.de",
@@ -4477,6 +4467,11 @@
    "name": "Selectabase Limited",
    "checked": "2026-12-17",
    "why": "Selectabase's managing director wrote on 2026-12-17 that it holds only UK data and no email addresses or telephone numbers for consumers. It asked to be taken off the list so that no further requests are sent, and said it will answer the requests it has already received."
+  },
+  "more-mdeg": {
+   "name": "Mdeg Limited",
+   "checked": "2026-12-18",
+   "why": "Mdeg's director wrote on 2026-12-18 that it has been wrongly listed as a data broker and that it has no evidence of any link to the people named in these requests. It asked to be taken off the list and off any list of organisations contacted automatically."
   }
  }
 }
