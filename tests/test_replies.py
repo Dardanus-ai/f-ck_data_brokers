@@ -1241,3 +1241,9 @@ class ReplyTests(FdbCase):
         started = time.monotonic()
         replies.classify('should you have reason to believe ' + 'we hold data and ' * 3000)
         self.assertLess(time.monotonic() - started, 5)
+        # Nor one that says the condition, or a giving word, thousands of times: "if you believe send" a thousand times took
+        # two minutes when the look ahead tried every giving word in the sentence.
+        for text in ('if you believe send ' * 5000, 'if you believe ' + 'send ' * 20000, 'if you believe ' * 6000):
+            started = time.monotonic()
+            replies.classify(text)
+            self.assertLess(time.monotonic() - started, 5, text[:40])

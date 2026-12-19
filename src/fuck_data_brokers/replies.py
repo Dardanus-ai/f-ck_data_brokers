@@ -294,9 +294,15 @@ IF_WE_NEED += (r'|(?:^|(?<=[.!?;:] ))for (?:any |some )?' + MORE + r'\b'
 # names the one detail they search on, and that is a demand. "If you want us to delete
 # it, we need additional information" still asks: wanting the deletion is the request itself.
 # To the end of the sentence, or to a new clause that may ask on its own: "..., and we need your phone number".
-TO_THE_END = r'(?:(?!,? (?:and|but|however) (?:we|you|please|our|kindly)\b)[^.!?;])*'
+NEW_CLAUSE = r',? (?:and|but|however) (?:we|you|please|our|kindly)\b'
+TO_THE_END = r'(?:(?!' + NEW_CLAUSE + r')[^.!?;])*'
+# The look ahead goes to the first giving word and then to what is asked: what follows a later giving word follows the
+# first one too, so it finds the same replies. Each part stops within a few hundred letters, so a sentence is read once
+# for each "if you believe" in it, not once for every giving word as well: "if you believe send" said a thousand times
+# with no full stop took two minutes.
+TO_GIVE = r'(?:(?!' + NEW_CLAUSE + r'|\b' + GIVE + r'\b)[^.!?;]){0,300}\b' + GIVE + r'\b'
 IF_WE_NEED += (r'|\b(?:if|should) you (?:nevertheless |still |do )?(?:have (?:any |good )?reason to (?:believe|think|suspect)|believe|think|suspect|feel)\b'
-               + r'(?=' + TO_THE_END + r'\b' + GIVE + r'\b' + TO_THE_END + r'\b(?:further|additional|more|other|detailed|supporting) (?:details|information|evidence)\b)' + TO_THE_END
+               + r'(?=' + TO_GIVE + r'(?:(?!' + NEW_CLAUSE + r')[^.!?;]){0,300}?\b(?:further|additional|more|other|detailed|supporting) (?:details|information|evidence)\b)' + TO_THE_END
                + r'|\bif you (?:have |had )?(?:made|submitted|sent|are making) (?:a |an )?requests? (?:to (?:disclose|know|access|receive|obtain)|for (?:access|disclosure|a copy))\b' + TO_THE_END
                + r'|\b(?:in (?:some|certain|rare|limited) (?:cases|circumstances|instances)|where (?:necessary|needed|appropriate|required)|if (?:necessary|needed)|when (?:necessary|needed)|occasionally|sometimes),? '
                r'(?:[\w-]+ ){0,2}?(?:may|might|could) (?:also )?(?:need|require|request|ask(?: you)? for)\b' + TO_THE_END)
