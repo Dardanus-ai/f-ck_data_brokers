@@ -1227,6 +1227,30 @@ class ReplyTests(FdbCase):
                      'We no longer own the databases. We are still checking our other systems.'):
             self.assertNotEqual(replies.classify(text), 'no_record', text)
 
+    def test_a_broker_that_stopped_being_one_and_kept_nothing_from_issue_239(self):
+        # A company that has stopped trading data and kept nothing from that business holds nothing on you. The reply read
+        # as a receipt, so the tool waited and then chased a company with nothing left to delete. The company is made up.
+        stopped = ('Example Caller Services has ceased operating as a data broker and no longer possesses personal information '
+                   'collected or maintained in connection with its former data broker activities.')
+        for text in (
+            'Thank you for contacting us regarding your privacy request.\n\n' + stopped + ' Accordingly, we do not currently '
+            'have personal information associated with those activities to sell, share, or otherwise make available.\n\n'
+            'As a result, there is no additional action required from you with respect to your opt-out request.\n\n'
+            'If you have any questions regarding this response, please contact us at privacy@example.com',
+            stopped,
+            'We have ceased operating as a data broker and no longer possess any personal information from that business.',
+        ):
+            self.assertEqual(replies.classify(text), 'no_record', text)
+        # Stopping is not deleting, and a demand beside it still wins.
+        self.assertEqual(replies.classify(stopped + ' Please click the link below to verify your email.'), 'click_link')
+        for text in ('We have ceased operating as a data broker. Your information will be deleted within 30 days.',
+                     'We will cease operating as a data broker on January 1, 2027.',
+                     'We have ceased selling personal information.',
+                     'We have ceased operating as a data broker, but we still hold records from that business.',
+                     'We no longer hold your personal information for marketing purposes.',
+                     'We will no longer possess personal information from our data broker activities after the sale closes.'):
+            self.assertNotEqual(replies.classify(text), 'no_record', text)
+
     def test_processed_closes_nothing_that_still_asks_or_depends_on_what_they_hold(self):
         # "Processed" and "completed" name no deletion. They were read before any demand, so a reply that went on to ask
         # for an ID, a click or more details closed the request, and so did one that was processed only "if we hold" data.
