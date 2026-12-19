@@ -1360,3 +1360,55 @@ class ReplyTests(FdbCase):
             started = time.monotonic()
             replies.classify(text)
             self.assertLess(time.monotonic() - started, 5, text[:40])
+
+    def test_refusals_nothing_held_and_suppression_lists_said_in_plain_words(self):
+        # Wordings brokers use, reworded, with made-up names. A plain refusal read as unclear, or as a receipt after a
+        # thank-you, so the answer and the final notice never came. A broker that holds nothing, or has put you on its
+        # suppression list, read the same way, so the tool chased a broker that had already answered.
+        thanks = 'Thank you for contacting us regarding your privacy request. '
+        for text, kind in {
+            'Your request has been refused.': 'refused',
+            thanks + 'Your deletion request was refused because it did not meet our requirements.': 'refused',
+            'We have refused your request.': 'refused',
+            'We have declined your request.': 'refused',
+            'We must respectfully decline your request.': 'refused',
+            'Example Data declines your request.': 'refused',
+            'Example Data declines to process requests sent by email.': 'refused',
+            'This email is our formal refusal of your deletion request.': 'refused',
+            'Your information is not in our system.': 'no_record',
+            thanks + 'Your personal data is not held in our databases.': 'no_record',
+            'There is no data stored in Example Data with the email address provided.': 'no_record',
+            'The details you provided, such as your name and email address, do not correspond to any records in our system.': 'no_record',
+            'It has been added to our suppression list.': 'suppressed',
+            "We've added this email address to our suppression list.": 'suppressed',
+            'We completed your request and added your details to our suppression list.': 'suppressed',
+            'The email address is suppressed in our data broker datasets.': 'suppressed',
+            'Your request has not been processed due to lack of accurate postal information.': 'wants_details',
+            'We have hashed and deleted from our services the email address you gave.': 'done',
+            'Please follow the appropriate link below to complete the opt-out or deletion process.': 'use_form',
+            'We are asking you to use our designated methods for privacy requests.': 'use_form',
+        }.items():
+            self.assertEqual(replies.classify(text), kind, text)
+        # The same words that refuse nothing: a denial of refusing, a list of objections kept so they are respected, a
+        # refusal to sell, a condition, and words of a letter quoted back. "Is still refused" and "this refusal" are the
+        # tool's own final notice.
+        for text in ('We have not declined or refused your erasure request. This is not a refusal to act; we have deleted your data.',
+                     'We keep a list of processing refusals so that your objection is respected.',
+                     'Our refusal to sell personal information is set out in our policy.',
+                     'If your request is refused, you may appeal.',
+                     'Your reply declines this request.',
+                     'You have declined this request.',
+                     'If the request is still refused after that date, I will file a complaint about this refusal.',
+                     'We will decline requests that are incomplete.'):
+            self.assertNotEqual(replies.classify(text), 'refused', text)
+        for text in ('Your information is not in our system yet.',
+                     'If your information is not in our system, we will tell you.',
+                     'The details you provided do not match any records in our system, so we cannot verify you.',
+                     'There is no data stored in our archive with the email address provided yet.'):
+            self.assertNotEqual(replies.classify(text), 'no_record', text)
+        for text in ('Your email address will be added to our suppression list.', 'If you are added to our suppression list, you will hear from us.'):
+            self.assertNotEqual(replies.classify(text), 'suppressed', text)
+        # A name before "declines" is any word, so a long reply is still read once.
+        started = time.monotonic()
+        replies.classify('acme-data ' * 20000 + 'declines')
+        self.assertLess(time.monotonic() - started, 5)
