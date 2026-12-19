@@ -28,12 +28,18 @@ def yours(state):
     return state.setdefault('telecom', {})
 
 
-def tel_ok(state, key, want):
-    """Whether a letter or form sheet may be written to this company now. Anything that is not a phone company is
-    not this function's business. `want` is the text given to letters --match, lower case, '' if none."""
-    if not is_tel(key):
-        return True
-    # TODO(human)
+def tel_ok(state, key):
+    """Whether a letter or form sheet may be written to this company now: a phone company only once you said it is yours
+    with "telecom NAME". Naming one with letters --match does not count: that would hand your name and email to a carrier
+    you may not be with, and skip asking for the number it finds your account by. A carrier you dropped is not yours.
+    Anything that is not a phone company is not this function's business."""
+    return not is_tel(key) or key in (state.get('telecom') or {})
+
+
+def not_yours(state, want):
+    """The phone companies for where you live that a letters --match names and that are not yours yet, by name."""
+    want = str(want or '').strip().lower()
+    return sorted(state['brokers'][key]['name'] for key in here(state) if want and not tel_ok(state, key) and want in state['brokers'][key]['name'].lower())
 
 
 def form_needs(key):

@@ -203,6 +203,8 @@ def do_letters(state, limit=20, match=None, everything=False):
     if declined:
         print('\nNothing was written. Look the companies up with "find", skip any you do not want, then run "letters" again.')
         return
+    for name in telecom.not_yours(state, match):
+        print('\n' + name + ' is a phone company. It is written to only once you say it is yours, with the number you have with it: telecom "' + name + '"')
     if everything and made:
         print('\nYou asked for everything. A platform that gets one of these letters is asked to close your account and delete all of it. Download your data first: run "apps".')
     if not made:
@@ -403,7 +405,7 @@ def do_telecom(state, text='', phone=None, drop=False):
         if request is None:
             print('Nothing was written to it.')
         elif request['sent_at']:
-            print('Already asked: ' + request['ref'] + ' (' + tracker.STATE_WORDS.get(request['state'], request['state']) + ').')
+            print('Already asked: ' + request['ref'] + ' (' + tracker.request_states(state)[request['ref']] + ').')
         elif records.form_waiting(request):
             print('It publishes no privacy email, so its own form is the way in. Open this page:\n  ' + pages.write_forms_page(state))
             print('Use its "Fill with my details" button on their form, check every box, do the CAPTCHA and submit it yourself. Then run "sent ' + request['ref'] + '".')

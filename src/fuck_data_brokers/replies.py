@@ -3,7 +3,7 @@
 import json
 import re
 
-from . import addresses, clock, errors, formcheck, inbound, laws, outbound, person, records, registry, storage, templates, tracker
+from . import addresses, clock, errors, formcheck, inbound, laws, outbound, person, records, registry, storage, telecom, templates, tracker
 
 
 # A listing can disappear while the broker still keeps the data (issue 157).
@@ -141,6 +141,8 @@ REPLY_RULES = [
                   r'(?![^.!?;]{0,200}\b(?:yet|so far|still|continu\w*|ongoing|further|more time|remain\w*|at this (?:stage|time|point))\b)'),
 ]
 
+# Your phone company was asked for the opt-out and to keep your account, so an opt-out answers it in full.
+TEL_OPTED_OUT = 'They report a successful opt-out. That is what your phone company was asked for: your account and service stay, so the request is settled.'
 MEANING = {
     'suppressed': 'They report a successful opt-out or suppression. They may still hold your data. Deletion is unconfirmed.',
     'done': 'They say it is done. A broker saying so is a claim, not proof, but it is the answer you wanted.',
@@ -582,7 +584,7 @@ def read_reply(state, ref, text, automatic=False):
     broker, kind = state['brokers'][request['broker']], classify(theirs, state.get('learned', ()), automatic)
     result = {'ref': ref, 'broker': broker['name'], 'kind': kind, 'meaning': MEANING[kind] + noted, 'answer': None}
     settled = SETTLED.get(request['state'])
-    if request['state'] == 'suppressed' and request.get('via') == 'form':
+    if request['state'] == 'suppressed' and tracker.opt_out_settles(request):
         settled = 'the opt-out was successful'
     if request['law'] == 'ley_7593' and kind in templates.ANSWERS and not settled:
         result['meaning'] += ' ' + laws.REGULATOR[request['law']][1]
@@ -667,9 +669,11 @@ def read_reply(state, ref, text, automatic=False):
         else:
             request['state'] = kind
     elif kind == 'suppressed' and request['state'] not in SETTLED:
-        if request.get('via') == 'form':
+        if tracker.opt_out_settles(request):  # a reminder not sent yet is not needed now
             records.clear_mail(state, lambda item: item['ref'] == ref, sent=False)
             request['state'] = 'suppressed'
+            if telecom.is_tel(request['broker']):
+                result['meaning'] = result['meaning'].replace(MEANING['suppressed'], TEL_OPTED_OUT, 1)
         elif request['state'] in ('sent', 'acknowledged', 'suppressed') or (request['state'] == 'answered' and any(k.startswith('form_') for k in request['answers'])):
             request['state'] = 'suppressed'
             result['meaning'] += ' The email request stays open for a deletion reply.'

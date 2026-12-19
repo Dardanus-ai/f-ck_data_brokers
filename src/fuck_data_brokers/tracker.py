@@ -31,7 +31,7 @@ def prepare(state, limit=20, match='', forms=False, everything=False, confirm=No
     for key, broker in sorted(state['brokers'].items(), key=lambda item: item[1]['name'].lower()):
         if len(made) >= limit:
             break
-        if key in asked or key in skipped or broker.get('same_as') or keys is not None and key not in keys or want not in broker['name'].lower() or not app_ok(state, key, want) or not telecom.tel_ok(state, key, want) or profile['place'] not in broker.get('only', laws.PLACES) or not business_ok(state, broker, want) or (broker.get('email') or not addresses.form_url(broker) if forms else not broker.get('email')):
+        if key in asked or key in skipped or broker.get('same_as') or keys is not None and key not in keys or want not in broker['name'].lower() or not app_ok(state, key, want) or not telecom.tel_ok(state, key) or profile['place'] not in broker.get('only', laws.PLACES) or not business_ok(state, broker, want) or (broker.get('email') or not addresses.form_url(broker) if forms else not broker.get('email')):
             continue
         if not made and confirm is not None and not confirm():
             break
@@ -318,9 +318,14 @@ def form_demands_id(state, ref):
 SILENCE_DAYS, AGAIN_DAYS = 14, 180
 
 
+def opt_out_settles(request):
+    """A successful opt-out settles a removal form, and a letter to your own phone company, which asked for the opt-out and
+    for your account to stay. A letter to a broker also asked for deletion."""
+    return request.get('via') == 'form' or telecom.is_tel(request['broker'])
+
+
 def waiting_for_reply(request):
-    # A successful opt-out settles a removal form. A letter also asked for deletion.
-    return request['state'] in ('sent', 'acknowledged', 'answered') or (request['state'] == 'suppressed' and request.get('via') != 'form')
+    return request['state'] in ('sent', 'acknowledged', 'answered') or (request['state'] == 'suppressed' and not opt_out_settles(request))
 
 
 def chase(state):
@@ -412,6 +417,8 @@ def request_states(state):
             shown[ref] = 'form sheet written, not submitted'
         elif key == 'answered' and ref in waiting:
             shown[ref] = STATE_WORDS['answer_waiting']
+        elif key == 'suppressed' and telecom.is_tel(request['broker']):
+            shown[ref] = 'they say opted out'
         else:
             shown[ref] = STATE_WORDS.get(key, key)
     return shown
