@@ -1194,6 +1194,39 @@ class ReplyTests(FdbCase):
                      'We have received your request. No data was found based on the identifiers you provided, and the search continues.'):
             self.assertNotEqual(replies.classify(text), 'no_record', text)
 
+    def test_an_honored_request_and_databases_owned_by_no_one_now_from_issue_199(self):
+        # "Your request has been honored" read as "unclear", or as a receipt after a thank-you. A company that no longer
+        # owns the databases read as a refusal, so the tool answered a refusal that never came. The company is made up.
+        gone = 'Effective March 1, 2026, Example Marketing Services no longer owns, controls, or has access to the prior databases'
+        for text, kind in {
+            'Your request has been honored.': 'done',
+            'Thank you for contacting us. Your request has been honored.': 'done',
+            'Your privacy request has been honoured.': 'done',
+            'We have honored your request.': 'done',
+            gone + '. As a result, we are unable to process your request.': 'no_record',
+            'Thank you for contacting us. ' + gone + ' and is therefore unable to process your request.': 'no_record',
+            # A demand after it still wins, and a new address for the requests is still shown.
+            'Your request has been honored in part. To complete it, we need additional information.': 'wants_details',
+            'Your request has been honored. Please click the link below to verify your email.': 'click_link',
+            'Your request has been honored and your information will be deleted within 30 days.': 'received',
+            gone + '. Requests should be directed to privacy@example.com.': 'moved',
+            # Not having someone's account is no reason to refuse them.
+            'We no longer have access to your account, so we are unable to process your request.': 'refused',
+        }.items():
+            self.assertEqual(replies.classify(text), kind, text)
+        for text in ('Your request has not been honored.', 'Your request will be honored within 45 days.',
+                     'If we hold any information about you, your request has been honored.',
+                     'Your request has been honored to the extent we hold data about you.',
+                     'Your request to opt out of the sale of your personal information has been honored.',
+                     'We cannot confirm that your request has been honored.',
+                     'Your request has been honored. No data was deleted because we hold none.'):
+            self.assertNotEqual(replies.classify(text), 'done', text)
+        for text in ('We will no longer own the databases after the sale closes, so we are unable to process your request.',
+                     'We no longer hold your data after 30 days.', 'We no longer use the records for marketing.',
+                     'If we no longer own the databases, we will tell you.',
+                     'We no longer own the databases. We are still checking our other systems.'):
+            self.assertNotEqual(replies.classify(text), 'no_record', text)
+
     def test_a_demand_for_details_is_read_however_it_is_asked(self):
         # "Additional information" counts in a sentence that asks for it, whoever asks and in whichever voice.
         for text in ('Additional information is required to process your request.', 'Further information is needed to verify your identity.',
