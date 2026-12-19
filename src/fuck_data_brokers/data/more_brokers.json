@@ -4477,6 +4477,11 @@
    "name": "QUADRESS GmbH",
    "checked": "2026-12-18",
    "why": "QUADRESS's managing director wrote on 2026-12-18 that it has no consumer (B2C) database and holds none of the data named in these requests. He asked that requests to its data protection address stop."
+  },
+  "ca-1324": {
+   "name": "First Orion Corp",
+   "checked": "2026-12-19",
+   "why": "First Orion wrote to a person using the tool on 2026-12-19 (issue 239) that it has ceased operating as a data broker and no longer holds personal information from that business. Its own privacy policy (effective 2026-03-15, https://firstorion.com/privacy-policy) describes caller identification and branded calling, and says it does not sell personal information in connection with those services."
   }
  }
 }
