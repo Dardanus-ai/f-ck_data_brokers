@@ -1164,6 +1164,7 @@ class ReplyTests(FdbCase):
         # "unclear" before, so a refusal looked like a receipt and an empty search stayed open.
         for text, kind in {
             'We are rejecting your submission as Example State does not, yet, have privacy regulations in place.': 'refused',
+            'We are rejecting your submission as Example State does not yet have privacy laws in place.': 'refused',
             'Thank you for contacting us. We are rejecting your submission as Example State does not, yet, have privacy regulations in place.': 'refused',
             'We reject your request.': 'refused',
             'We are refusing your request.': 'refused',
@@ -1179,6 +1180,8 @@ class ReplyTests(FdbCase):
         # an empty search that started "yet" or continues is not a closed one.
         for text in ('We are not rejecting your request. Your request has not been declined; it has not been processed yet, and is being worked on.',
                      'Your request has not been processed yet, and our team is still working on it.',
+                     'Your request has not been deleted, yet, because it is in the queue.',
+                     'We are unable to complete your request at this time, as we have not, yet, received your verification.',
                      'We will reject your request if it is incomplete.',
                      'We reject cookies you have not consented to.'):
             self.assertNotEqual(replies.classify(text), 'refused', text)

@@ -165,9 +165,9 @@ IF_WE_NEED += (r'|\b(?:see|visit|refer to|consult|review|view|read) (?:our|the)\
 NOTHING_FOUND = r'\b(?:processed|completed?)\b(?:(?!delet|remov|eras|suppress)[^!?]){0,80}?\b(?:(?:unable to|did not|could not|cannot) (?:find|locate)|found no)\b'
 # "It has not been processed yet" and "we need an additional 45 days" are not refusals: a sentence that says the
 # request is still open is set aside, and so is "if we are unable to verify it, we will write".
-# Issue 199: ", yet," in "does not, yet, have privacy regulations" means "currently", not "not processed yet", so the
-# word is left out only where a comma comes both before and after it; "not processed yet, and ..." still says it is open.
-STILL_OPEN_WORDS = r'\b(?:(?<!, )yet\b|\byet\b(?!,)|pending|in progress|under review|being (?:processed|reviewed)|additional (?:time|\d+ (?:calendar |business )?days))\b'
+# Issue 199: in "the state does not, yet, have privacy regulations" the "yet" is about a law, not the request, so a
+# "yet" with a law close behind it does not count; "not deleted, yet, because it is in the queue" still says it is open.
+STILL_OPEN_WORDS = r'\b(?:yet(?![^.!?;]{0,40}\b(?:laws?|regulations?|legislation|statutes?)\b)|pending|in progress|under review|being (?:processed|reviewed)|additional (?:time|\d+ (?:calendar |business )?days))\b'
 STILL_OPEN = r'[^.!?;]*' + STILL_OPEN_WORDS + r'[^.!?;]*'
 # "Your request has been processed and your record will be removed within 30 days" is a promise, not a deletion:
 # nothing is gone yet, so the request stays open and is chased like any other.
