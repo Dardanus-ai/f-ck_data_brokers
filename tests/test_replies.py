@@ -1158,3 +1158,34 @@ class ReplyTests(FdbCase):
         self.assertEqual(tracker.chase(self.state)['complaints'], [], 'final notice still has its 7 days')
         sheet['notice_due'] = clock.now() - 1
         self.assertEqual([c['ref'] for c in tracker.chase(self.state)['complaints']], [sheet['ref']])
+
+    def test_refusals_empty_search_wording_and_expunged_data_from_issue_199(self):
+        # Exact sentences reported on issue 199, with the company and state replaced. Each read as "received" or
+        # "unclear" before, so a refusal looked like a receipt and an empty search stayed open.
+        for text, kind in {
+            'We are rejecting your submission as Example State does not, yet, have privacy regulations in place.': 'refused',
+            'Thank you for contacting us. We are rejecting your submission as Example State does not, yet, have privacy regulations in place.': 'refused',
+            'We reject your request.': 'refused',
+            'We are refusing your request.': 'refused',
+            'We do not currently possess any personal information associated with you.': 'no_record',
+            'No data found based on the identifiers you provided.': 'no_record',
+            'No information was found matching the details you provided.': 'no_record',
+            'No data found in our systems for the identifiers you provided.': 'no_record',
+            'Your information has been successfully expunged from our database.': 'done',
+        }.items():
+            self.assertEqual(replies.classify(text), kind, text)
+        # What these rules must leave alone: "not ... yet" about the request stays open whether or not a comma follows
+        # it (only ", yet," is set aside as "currently"); a condition, denial or unconfirmed expunging is not done; and
+        # an empty search that started "yet" or continues is not a closed one.
+        for text in ('We are not rejecting your request. Your request has not been declined; it has not been processed yet, and is being worked on.',
+                     'Your request has not been processed yet, and our team is still working on it.',
+                     'We will reject your request if it is incomplete.',
+                     'We reject cookies you have not consented to.'):
+            self.assertNotEqual(replies.classify(text), 'refused', text)
+        for text in ('If your information has been expunged from our database, we will send you a confirmation.',
+                     'We cannot confirm that your information has been expunged from our database.'):
+            self.assertNotEqual(replies.classify(text), 'done', text)
+        for text in ('We have received your request. We do not currently possess any personal information about your request.',
+                     'No data was found yet based on the identifiers you provided.',
+                     'We have received your request. No data was found based on the identifiers you provided, and the search continues.'):
+            self.assertNotEqual(replies.classify(text), 'no_record', text)
