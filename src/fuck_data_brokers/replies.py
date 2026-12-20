@@ -156,9 +156,13 @@ REPLY_RULES = [
     ('done', r'\b(?:has|have) (?:now |since |already )?been (?:processed|completed)\b|\b(?:we have|we\'ve) (?:now |since |already )?(?:completed|processed)\b|\bsuccessfully processed\b|\brequest (?:is|has been) complete'),
     # Issue 173: "you have reached the incorrect email address ... removal requests should be directed to privacy.compliance@...".
     # Only requests "should be directed to" it: "questions should be directed to support@" closes many receipts and moves nothing.
+    # Issue 245: a mailbox kept for legal process answers that removal requests "are not processed through this inbox" and
+    # lists the addresses they go to, with no word for sending them there. Only requests not handled by this very mailbox.
     ('moved', r'\b(?:instead|no longer (?:monitored|used|in use|active)|not monitored|new (?:e-?mail )?address|(?:send|direct|forward|submit|resubmit) (?:your|this|the|all|any|such)\b[^.!?]{0,60}\bto'
               r'|(?:reached|contacted|written to|emailed|sent (?:this|your request) to) (?:an? |the )?(?:incorrect|wrong) (?:e-?mail )?(?:address|inbox|mailbox)'
-              r'|requests?\b[^.!?]{0,40}?\b(?:should|must) be (?:directed|sent|forwarded|submitted|addressed|emailed) to)\b[^!?]{0,260}?[\w.+-]+@[\w-]+\.\w'),
+              r'|requests?\b[^.!?]{0,40}?\b(?:should|must) be (?:directed|sent|forwarded|submitted|addressed|emailed) to'
+              r'|requests(?: for [^.!?]{1,60}?)? are not (?:processed|handled|accepted|actioned) (?:through|via|at|in|from) (?:this|the|our) (?:e-?mail )?(?:inbox|mailbox|address|account))'
+              r'\b[^!?]{0,260}?[\w.+-]+@[\w-]+\.\w'),
     # Issue 199: "Effective [date], [company] no longer owns, controls, or has access to the prior databases ... unable to process
     # your request". It has nothing left to delete, so it holds nothing on you, and the "unable to process" after it refuses
     # nothing. Only owning, controlling or having access to its databases: "we will no longer own" has not happened, and "no
