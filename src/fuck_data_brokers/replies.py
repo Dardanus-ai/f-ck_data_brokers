@@ -510,7 +510,9 @@ def classify(text, learned=(), automatic=False):
     # the request gives way when the built-in rules find a demand, a refusal or a bounce in the same reply: one taught
     # phrase applies to every broker, and a reply that asks for an ID must never close a request because it also
     # carries the taught words.
-    for kind, phrase in list(learned) + LEARNED:
+    # Teaching or updating a rule appends it, and shared rules are appended as they are added, so check newest first:
+    # an older broad rule must not hide a newer correction.
+    for kind, phrase in [*reversed(learned), *reversed(LEARNED)]:
         if kind in MEANING and phrase in (words_for(kind) or ''):
             if (kind in SETTLED or kind == 'suppressed') and built_in() in HOLDS_OPEN:
                 return built_in()

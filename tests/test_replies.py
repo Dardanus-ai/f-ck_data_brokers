@@ -813,6 +813,15 @@ class ReplyTests(FdbCase):
         self.assertEqual(replies.classify(odd), 'unclear')
         self.assertTrue(all(len(rule) == 2 and rule[0] in replies.MEANING for rule in replies.LEARNED))
 
+    def test_newest_taught_rule_is_read_before_an_older_one(self):
+        replies.teach(self.state, 'received', 'thank you for contacting us')
+        replies.teach(self.state, 'done', 'has been deleted')
+        reply = 'Thank you for contacting us. Your information has been deleted.'
+        self.assertEqual(replies.classify(reply, self.state['learned']), 'done')
+        # Shared rules are added in the same order: the newest rule is read first.
+        with mock.patch.object(replies, 'LEARNED', [['received', 'thank you for contacting us'], ['done', 'has been deleted']]):
+            self.assertEqual(replies.classify(reply), 'done')
+
     def test_a_bounce_a_moved_address_and_a_broker_that_said_done_long_ago(self):
         request = self.sent_request('california')
         ref, broker = request['ref'], self.state['brokers'][request['broker']]
