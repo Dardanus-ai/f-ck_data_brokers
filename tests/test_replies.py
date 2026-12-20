@@ -494,6 +494,15 @@ class ReplyTests(FdbCase):
             self.assertEqual((result['kind'], broker['email'], request['state']), ('moved', 'privacyrequest@' + domain, 'draft'))
         # Without an address to send it to, it moves nothing.
         self.assertNotEqual(replies.classify('Removal requests are not processed through this inbox.'), 'moved')
+        # Only toward a privacy mailbox: a form redirect with a help desk beside it, and a receipt with an address in its
+        # footer, read as they did before.
+        for text, kind in {
+            'Deletion requests are not processed through this inbox. Please use our online form at https://www.example.com/privacy. '
+            'For other questions contact support@example.com.': 'use_form',
+            'Thank you. Privacy requests are not processed through this inbox. Please use our privacy portal. Example Inc, legal@example.com': 'use_form',
+            'We have received your request and it is being processed. Requests are not processed through this account. Contact: support@example.com': 'received',
+        }.items():
+            self.assertEqual(replies.classify(text), kind, text)
 
     def test_we_got_it_and_it_is_pending_is_not_a_refusal(self):
         # A refusal refuses; "not yet" and "if we cannot" do not.
