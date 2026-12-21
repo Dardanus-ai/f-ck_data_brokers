@@ -262,8 +262,8 @@ def find_brokers(state, text='', limit=50):
     def unasked(key, broker):
         if broker.get('regional'):
             if broker['mode'] == 'named':
-                return 'only by full name, even with business on'
-            return 'not asked yet' if state.get('business') and key in state.get('regional_work', ()) else 'choose by full name or run business on'
+                return 'use optout-all or choose by full name, even with business on'
+            return 'not asked yet' if state.get('business') and key in state.get('regional_work', ()) else 'use optout-all, choose by full name or run business on'
         return app_status if is_app(key) else TEL_STATUS if key.startswith('tel-') else later if broker.get('business') else 'not asked yet'
 
     found = [{'name': b['name'], 'email': b.get('email', ''), 'website': b.get('website', ''), 'from': b.get('source', ''),

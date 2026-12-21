@@ -69,10 +69,10 @@ PAGE = ('<!doctype html><meta charset="utf-8"><meta name="viewport" content="wid
         'border:2px solid #000;background:#fff;color:#000;text-decoration:none;font:inherit;cursor:pointer}.go{background:#000;color:#fff}</style><h1>%d %s</h1><p>%s</p>%s')
 
 
-def write_page(name, title, heading, intro, cards):
+def write_page(name, title, heading, intro, cards, extra=''):
     path = storage.outbox(name)
     with storage.private_output(path) as page:
-        page.write((PAGE % (title, len(cards), heading, intro, ''.join(cards)) + COPY_SCRIPT).encode('utf-8'))
+        page.write((PAGE % (title, len(cards), heading, intro, ''.join(cards) + extra) + COPY_SCRIPT).encode('utf-8'))
     return str(path)
 
 
@@ -138,6 +138,26 @@ FILL_HELP = ('<p><a class="go" href="%s">Fill with my details</a> Drag this butt
              'The bookmark holds your name, email and phone: delete it when you are done if your browser syncs bookmarks.</p>')
 
 
+def regional_controls(state):
+    """Keep browser and telephone actions separate from tracked forms and their count."""
+    profile, e = state['profile'], html.escape
+    if not regions.consistent(profile):
+        return ''
+    language = 'zh-Hans' if profile['place'] == 'china' else 'zh-Hant'
+    links = []
+    for key, row in regions.reviewed(profile['place']).items():
+        if row['mode'] != 'manual' or key in state.get('skip', ()):
+            continue
+        label = 'Open browser control' if row['category'] == 'browser' else 'See instructions for calling'
+        links.append('<section><h2>' + e(row['name']) + '</h2><p>' + e(row['instructions']['en']) + ' '
+                     + e(row['instructions'][language]) + '</p><a href="' + e(row['rights_url'])
+                     + '" target="_blank" rel="noopener noreferrer">' + label + '</a></section>')
+    if not links:
+        return ''
+    return ('<h2>Separate steps you take yourself</h2><p>Opening a browser control can change your cookies. '
+            'These steps have no reference and are never marked sent.</p>' + ''.join(links))
+
+
 def write_forms_page(state):
     from . import telecom  # it reads the lists, and storage, which they need, imports this module
     profile, cards, e = person.need_profile(state), [], html.escape
@@ -175,7 +195,7 @@ def write_forms_page(state):
         return write_page('forms.html', 'Regional requests', 'requests for review',
                           'Check the service and purpose before you enter anything. Complete verification on the provider site. '
                           'Never email identity documents, verification codes or device IDs. '
-                          'Only after submitting a request, run <code>sent REF</code> with its reference.', cards)
+                          'Only after submitting a request, run <code>sent REF</code> with its reference.', cards, regional_controls(state))
     return write_page('forms.html', 'Forms to fill in', ('broker that hides' if len(cards) == 1 else 'brokers that hide') + ' behind a form', (FILL_HELP % e(fill_link(state)) if cards and not regions.region(profile) else '') + 'First confirm the page takes privacy requests. Avoid signup and trial forms. Check each step before entering personal details. '
                       'Choose "delete" and "do not sell or share" where offered. Give them only what is on this page. If you proceed, do their CAPTCHA and submit the request yourself. '
                       'If a form demands a photo of your ID, close the tab '

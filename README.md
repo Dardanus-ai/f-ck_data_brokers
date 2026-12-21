@@ -256,9 +256,21 @@ A broker that refuses twice gets a final notice with seven days to act. After th
 
 ## Opt out in Chinese, English or Portuguese
 
-Use the [main branch ZIP](https://github.com/gary23w/f-ck_data_brokers/archive/refs/heads/main.zip) if your installed version does not have the `optout` command. Extract it and run the commands from that folder.
+Use the [main branch ZIP](https://github.com/gary23w/f-ck_data_brokers/archive/refs/heads/main.zip) if your installed version does not have the `optout-all` command. Extract it and run the commands from that folder.
 
-**Mainland China, Hong Kong, Macao and Taiwan** each have a [reviewed list with sources for each region](docs/regional-coverage.md). Choose where you live in `setup` and run `find` to see the evidence and instructions. Only choose a provider if you have reason to think it holds your information.
+**Mainland China, Hong Kong, Macao and Taiwan** each have a [reviewed list with sources for each region](docs/regional-coverage.md). Choose **A** on the first menu page or run this from the extracted folder.
+
+```
+python fuck_data_brokers.py optout-all
+```
+
+**Review once.** The tool shows eligible recipients for your saved location, including work contacts. On a first run it asks where you live, then for your name and email if you go ahead. Coverage does not prove a company has your data. Your request can give it your name and email. Use `optout-all --preview` to see the list without saving anything, or `skip NAME` after setup to exclude a provider.
+
+* **S** sends the listed first emails through your mailbox and prepares the forms. **D** saves drafts and forms only. **Enter** cancels. Existing first drafts are reused. Pending replies and reminders stay in their own queue.
+* A new HKJunkCall or Whoscall request needs your own **+852** or **+886** number respectively. Press Enter to leave that request out. The number stays in that request and its draft.
+* Open the local **forms.html** page for the remaining steps. Complete verification and submit forms yourself. Record each submitted form with `sent REF`. Browser and phone controls have no reference.
+
+You can run the command again after an interruption. It keeps sent history and skips outstanding requests. The batch leaves `business` settings alone and keeps its unsent first letters out of scheduled sends.
 
 | Where you live | Email drafts | Form sheets | Browser or phone controls |
 | --- | ---: | ---: | ---: |
@@ -267,7 +279,7 @@ Use the [main branch ZIP](https://github.com/gary23w/f-ck_data_brokers/archive/r
 | Macao | 3 | 4 | 1 |
 | Taiwan | 5 | 5 | 2 |
 
-Work-contact requests start off. To choose one provider, use its full name.
+To choose just one provider, leave `business` off and use its full name.
 
 ```
 python fuck_data_brokers.py letters --match "Lusha Systems, Inc"
@@ -278,9 +290,9 @@ The first command prepares a Chinese and English email for review. The second pr
 
 Run `python fuck_data_brokers.py find` for the exact command for each local provider. In mainland China, `letters --match 企查查` prepares a support request and `forms --match 水滴信用` prepares the steps for contact verification. For phone-label emails, use `letters --match HKJunkCall --my-number` in Hong Kong or `letters --match Whoscall --my-number` in Taiwan. The tool asks for your own number separately and includes it in the draft.
 
-[See what can be automated](docs/regional-coverage.md#what-the-tool-can-do-for-the-16-previously-manual-services). All 16 services previously listed as self-service require an individual choice. The eight email routes use the normal send queue. Five form sheets need you to submit the request. The remaining three open local browser controls or instructions for calling from the affected line. Opening a cookie control may change that browser’s settings.
+[See what can be automated](docs/regional-coverage.md#what-the-tool-can-do-for-the-16-previously-manual-services). The batch includes eligible services from the 16 previously listed as self-service. Eight accept email requests. Five form sheets need you to submit the request. The remaining three open local browser controls or instructions for calling from the affected line. Opening a cookie control may change that browser’s settings.
 
-`business on` saves only the work-contact providers you enable. Earlier settings without a saved list need a fresh opt-in. Check the list before enabling scheduled requests. Once you create an email draft, a scheduled sender can send it.
+`business on` saves only the work-contact providers you enable. Earlier settings without a saved list need a fresh opt-in. Check the list before enabling scheduled requests. A scheduled sender can deliver drafts created separately with `letters`.
 
 [Download the offline guide and 69 templates](https://raw.githubusercontent.com/wiki/gary23w/f-ck_data_brokers/guides/regional-opt-outs.zip) · [简体中文使用指南](https://github.com/gary23w/f-ck_data_brokers/wiki/Chinese-Simplified) · [繁體中文使用指南](https://github.com/gary23w/f-ck_data_brokers/wiki/Chinese-Traditional)
 

@@ -21,9 +21,9 @@ COUNTRIES = {
     'macao': ('macao', 'macau', 'mo', 'mac', 'macaosar', 'macausar', 'macaosarchina', 'macaochina', 'macauchina', '澳門', '澳门', '中国澳门', '中國澳門', '澳門特別行政區', '澳门特别行政区'),
     'taiwan': ('taiwan', 'tw', 'twn', 'taiwanroc', 'taiwanprovinceofchina', '台灣', '臺灣', '台湾', '中華民國'),
 }
-TIP = ('Run find for reviewed brokers, evidence and separate self-service steps. '
+TIP = ('Run optout-all for a one-time batch or find for reviewed brokers, evidence and self-service steps. '
        'Choose one with letters --match "Lusha Systems, Inc" or forms --match AroundDeal. '
-       'Use business on only to include all current work-contact brokers. Other requests need the full name. '
+       'Use business on only to include all current work-contact brokers. For individual requests use the full name. '
        'Use letters --match NAME --my-number for a number review by email or control NAME for local steps. '
        'Never send an old exported draft.')
 CHECK = 'Choose the correct location in setup before preparing or sending any requests.'
@@ -174,7 +174,9 @@ def allowed(state, request):
     key = request['broker']
     if request.get('regional_place', '') != place or not visible(state, key):
         return False
-    if key.startswith('step-'):
+    if key.startswith('step-') or 'regional_target' in request or request.get('regional_batch'):
+        if not place:
+            return False
         broker = reviewed(place)[key]
         return request.get('regional_target') == (broker['email'] or broker['rights_url'])
     return True
