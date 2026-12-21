@@ -905,6 +905,25 @@ class BrokerListTests(FdbCase):
             for key, fix in shipped.get('same', {}).items():
                 self.assertIn(fix['as'], bundled, key)
 
+    def test_recruitbot_uses_its_published_privacy_mailbox_and_removal_form(self):
+        registry.MORE_LIST = self.more
+        raw = json.loads(registry.BUNDLED_LIST.read_text(encoding='utf-8'))['brokers']
+        entries = {key: raw[key] for key in ('ca-1337', 'tx-20260057')}
+        ready = registry.usable(entries)
+        self.assertEqual(list(ready), ['ca-1337'])
+        broker = ready['ca-1337']
+        self.assertEqual(broker['email'], entries['tx-20260057']['email'])
+        self.assertEqual(addresses.email_domain(broker['email']), 'recruitbot.com')
+        self.assertEqual(addresses.form_url(broker), 'https://recruitbot.com/request-for-removal-form/')
+        # Changing a working mailbox must not resend an existing request.
+        person.set_profile(self.state, 'Avery Exampleton', 'avery@example.org', '', '', '', 'other')
+        roster.take(self.state, {'ca-1337': entries['ca-1337']})
+        letter = tracker.prepare(self.state, 1)[0]
+        tracker.mark_sent(self.state, [letter['ref']])
+        roster.take(self.state, ready)
+        self.assertEqual((letter['state'], records.unsent(self.state)), ('sent', []))
+        self.assertEqual(self.state['brokers']['ca-1337']['email'], broker['email'])
+
     def test_33across_keeps_one_listing_and_its_mailbox_with_the_deletion_form(self):
         registry.MORE_LIST = self.more
         raw = json.loads(registry.BUNDLED_LIST.read_text(encoding='utf-8'))['brokers']

@@ -232,7 +232,7 @@ MEANING = {
     'no_record': 'They say they hold nothing on you. Fine. One down.',
     'click_link': 'They want you to click a link to confirm. This tool never clicks links for you. Look at where the link goes: if it is on the broker\'s own website, click it yourself. If it goes anywhere else, ignore it. Decide soon: these links expire, some within the hour, and a request nobody confirms is usually cancelled.',
     'wants_id': 'They want your ID. A company that sells personal data wants more personal data. No.',
-    'use_form': 'They want you to use their web form. You already asked in writing; they just prefer a form with a CAPTCHA.',
+    'use_form': 'They want you to use a form or portal. Check what it asks for before you share anything else.',
     'wants_details': 'They want more details about you before they will delete the details they have about you.',
     'refused': 'They refused. Answer once; if they refuse again, send the final notice.',
     'received': 'An automatic "we got it". Means nothing yet. The clock keeps running.',
@@ -814,7 +814,8 @@ def read_reply(state, ref, text, automatic=False):
                 request.pop('form_check', None)
             request['form_url'] = link
         result['form'] = formcheck.request_form(state, request)
-        result['meaning'] += ' It is on your forms page now: run "forms". If it fails, run "formproblem ' + ref + ' broken".'
+        result['meaning'] += (' It is on your forms page now: run "forms". If it asks for ID, you can decline with "noid '
+                              + ref + '". If it fails, run "formproblem ' + ref + ' broken".')
         set_aside = formcheck.strangers_forms(text, broker) if kind == 'use_form' else []
         if set_aside:
             result['meaning'] += (' Their reply also links a Google Form (' + ', '.join(set_aside) + '). Anyone can make one and it is not the form their record names, '
