@@ -6,6 +6,8 @@
 [![License](https://img.shields.io/github/license/gary23w/f-ck_data_brokers)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/gary23w/f-ck_data_brokers)](https://github.com/gary23w/f-ck_data_brokers/commits/main)
 
+[Official website](https://databrokers.dev/)
+
 [![Join the Agent Garrett Discord](https://img.shields.io/badge/Discord-Join%20Agent%20Garrett-5865F2?logo=discord&logoColor=white)](https://agent.garrettstimpson.ca/discord)
 
 Are you a data broker? [Read this](https://garrettstimpson.ca/posts/2026/12/18/dear-data-brokers/)
@@ -204,7 +206,9 @@ The request carries on in writing without the form. See [What happens when I ref
 
 ## Use it with your AI
 
-The tool is also an MCP server, so an AI assistant that supports MCP can do the boring part for you. Add this to your AI app's MCP settings, with the real path to the file:
+The tool is also an MCP server, so an AI assistant that supports MCP can do the boring part for you. You can [inspect its tools and their inputs on Glama](https://glama.ai/mcp/servers/gary23w/f-ck_data_brokers) before installing it.
+
+Replace the example path with the real path to the file and add this to your AI app's MCP settings.
 
 ```json
 {
