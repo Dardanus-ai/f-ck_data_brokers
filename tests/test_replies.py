@@ -1503,6 +1503,25 @@ class ReplyTests(FdbCase):
         for text in ('No personal data associated with the details you provided is stored yet; we are still searching.',
                      'If no personal data associated with the details you provided is stored, we will tell you.'):
             self.assertNotEqual(replies.classify(text), 'no_record', text)
+        # "Not subject to" about the company or the request, or with a law or a reason after it, still refuses.
+        for text in ('Your request is not subject to further processing because you are not a California resident.',
+                     'We are not subject to disclosure obligations under the CCPA.',
+                     'Publicly available records are not subject to sale restrictions and will remain on our site.',
+                     'Your data is not subject to disclosure under the Act.',
+                     'Your personal data is not subject to any processing, but your request has been denied.'):
+            self.assertEqual(replies.classify(text), 'refused', text)
+        for text in ('Your data is not subject to any such processing.', 'Your personal data are not subject to automated processing or marketing.'):
+            self.assertNotEqual(replies.classify(text), 'refused', text)
+        # Something may still be held, or the search is still open: none of these closes the request.
+        for text in ('No personal data associated with your name is stored longer than necessary.',
+                     'No personal data relating to your e-mail address is stored outside the EU.',
+                     'No personal data related to your information is held by third parties.',
+                     'No data associated with your email address is stored in our marketing database, but we do hold your purchase history.',
+                     'No personal data associated with the details you provided is processed without a legal basis.',
+                     'We cannot confirm that no personal data associated with the details you provided is stored.',
+                     'Please confirm your date of birth so we can verify that no personal data associated with your details is stored.'):
+            self.assertNotEqual(replies.classify(text), 'no_record', text)
+        self.assertEqual(replies.classify('No personal data associated with the details you provided is currently stored in our systems.'), 'no_record')
 
     def test_a_demand_that_waits_on_a_condition_of_yours_asks_for_nothing_now(self):
         # Real replies, trimmed. Each was read as a demand for details, so the reply that answers one would have gone to a
