@@ -2,9 +2,9 @@
 
 import argparse
 import sys
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 
-from . import commands, errors, mcp_server, menu, prompts, registry, replies, roster, simplelogin, storage, tracker
+from . import commands, errors, mcp_server, menu, prompts, regions, registry, replies, roster, simplelogin, storage, tracker
 
 
 # Every command: its name, what it does, and what it takes.
@@ -105,6 +105,24 @@ def run_cli(argv=None):
         return 1
 
 
+@contextmanager
+def regional_output(state):
+    """Keep Chinese names intact when a Windows pipe uses a legacy encoding."""
+    output = sys.stdout
+    encoding = getattr(output, 'encoding', None)
+    if (regions.region(state.get('profile')) and encoding and not output.isatty()
+            and hasattr(output, 'reconfigure') and encoding.lower() not in ('utf-8', 'utf8')):
+        with suppress(ValueError):
+            output.reconfigure(encoding='utf-8')
+        try:
+            yield
+        finally:
+            with suppress(ValueError):
+                output.reconfigure(encoding=encoding)
+    else:
+        yield
+
+
 def run_command(args):
     state = storage.load()
     if args.command not in ('brokers', 'auto'):  # these two bring the list up to date themselves, and say what came new
@@ -125,4 +143,5 @@ def run_command(args):
         'teach': lambda: print('Learned. Rules you taught it: ' + str(replies.teach(state, args.kind, args.phrase)['rules_you_taught']) + '. Run "share" to give them to everyone.'),
         'share': lambda: print('\n'.join(replies.share(state)) or 'Nothing taught yet.'),
     }
-    return (commands.attempt(run[args.command]), storage.save(state))[0]
+    with regional_output(state):
+        return (commands.attempt(run[args.command]), storage.save(state))[0]

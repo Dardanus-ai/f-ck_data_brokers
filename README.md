@@ -258,7 +258,16 @@ A broker that refuses twice gets a final notice with seven days to act. After th
 
 Use the [main branch ZIP](https://github.com/gary23w/f-ck_data_brokers/archive/refs/heads/main.zip) if your installed version does not have the `optout` command. Extract it and run the commands from that folder.
 
-**Mainland China, Hong Kong, Macao and Taiwan** each use a short list with [published evidence of local coverage](docs/regional-opt-outs.md#professional-profiles-across-regions). Choose where you live in `setup` and run `find` to see the sources. Work-contact requests start off. If you recognise a listing, choose just that provider.
+**Mainland China, Hong Kong, Macao and Taiwan** each have a [reviewed list with sources for each region](docs/regional-coverage.md). Choose where you live in `setup` and run `find` to see the evidence and instructions. Only choose a provider if you have reason to think it holds your information.
+
+| Where you live | Email drafts | Form sheets | Self-service options |
+| --- | ---: | ---: | ---: |
+| Mainland China | 7 | 4 | 11 |
+| Hong Kong | 3 | 5 | 3 |
+| Macao | 3 | 3 | 2 |
+| Taiwan | 3 | 4 | 5 |
+
+Work-contact requests start off. To choose one provider, use its full name.
 
 ```
 python fuck_data_brokers.py letters --match "Lusha Systems, Inc"
@@ -266,6 +275,10 @@ python fuck_data_brokers.py forms --match AroundDeal
 ```
 
 The first command prepares a Chinese and English email for review. The second prepares a local form sheet for you to submit yourself. Neither command sends anything. Run only the one you need. If you live elsewhere, keep your actual location and choose a language separately for a blank request.
+
+In mainland China, `python fuck_data_brokers.py letters --match 启信宝` prepares a request about your contact details. For 企查查 use `python fuck_data_brokers.py find 企查查` to see the official self-service steps. Self-service options never enter the send queue.
+
+The four regions now save the work-contact providers you enable with `business on`. Earlier settings without a saved list need a fresh opt-in. Check the list before enabling scheduled requests. For the three mainland directories and Dun & Bradstreet in mainland China or Hong Kong, select each one by name. Taiwan has a separate self-service route for Dun & Bradstreet.
 
 [Download the offline guide and 69 templates](https://raw.githubusercontent.com/wiki/gary23w/f-ck_data_brokers/guides/regional-opt-outs.zip) · [简体中文使用指南](https://github.com/gary23w/f-ck_data_brokers/wiki/Chinese-Simplified) · [繁體中文使用指南](https://github.com/gary23w/f-ck_data_brokers/wiki/Chinese-Traditional)
 

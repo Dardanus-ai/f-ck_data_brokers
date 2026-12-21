@@ -82,9 +82,15 @@ class OptOutTests(unittest.TestCase):
                 self.assertIsNone(archive.testzip())
                 page = archive.read('Start here.html').decode()
                 data = json.loads(page.split('<script id="data" type="application/json">')[1].split('</script>')[0])
-                self.assertEqual(set(data['work']), {'cn', 'hk', 'mo', 'tw'})
-                for rows in data['work'].values():
-                    self.assertEqual({row[0] for row in rows}, {'around', 'lusha'})
+                self.assertEqual(set(data['providers']), {'cn', 'hk', 'mo', 'tw'})
+                for code, rows in data['providers'].items():
+                    self.assertEqual(len(rows), {'cn': 22, 'hk': 11, 'mo': 8, 'tw': 12}[code])
+                    for route, title, category, notes in rows:
+                        self.assertTrue(route.startswith(code + '-'))
+                        self.assertEqual(set(notes), {'zh-Hans', 'zh-Hant', 'pt', 'en'})
+                        self.assertTrue(data['links'][route].startswith('https://'))
+                        self.assertTrue(data['links'][route + '-coverage'].startswith('https://'))
+                    self.assertEqual(any(title == 'Wiza' for _, title, _, _ in rows), code != 'mo')
                 self.assertEqual(data['routes']['general'], [])
                 files = [n for n in archive.namelist() if n.endswith('.txt')]
                 self.assertEqual(len(files), 69)

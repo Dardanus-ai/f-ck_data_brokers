@@ -212,60 +212,12 @@
   "routes": {
     "cn": [
       [
-        "qcc",
-        "企查查 · Qichacha",
-        "Remove a contact on a company page. Ask support if you cannot verify as the business.",
-        "移除企业页面上的联系方式。个人无法进行企业认证时请咨询客服。",
-        "移除企業頁面上的聯絡資料。個人無法進行企業認證時請聯絡客服。",
-        "Retire o seu contacto de uma ficha. Se não puder verificar a empresa, fale com o apoio."
-      ],
-      [
-        "ty",
-        "天眼查 · Tianyancha",
-        "Use product settings or support for a specific record. The source register may remain public.",
-        "在产品页面处理或联系客服。原始登记信息可能仍然公开。",
-        "透過產品頁面或客服處理。原始登記資料可能仍然公開。",
-        "Use as definições ou o apoio do serviço. O registo original pode continuar público."
-      ],
-      [
         "baidu",
         "百度 · Baidu Search",
         "Choose 举报反馈 on the result. The original page needs a separate request.",
         "在搜索结果中点击「举报反馈」。原网页请另行联系处理。",
         "在搜尋結果中選擇「举报反馈」。另行聯絡原始網站。",
         "Escolha 举报反馈 no resultado. Contacte em separado o sítio de origem."
-      ],
-      [
-        "bhaomaPolicy",
-        "百度号码 · Baidu",
-        "Review proof needed to correct a phone label before filing an appeal.",
-        "号码标记有误时，请先查看申诉证明要求。",
-        "號碼標記有誤時，請先查閱申訴證明要求。",
-        "Consulte a prova exigida para corrigir a identificação de um número."
-      ],
-      [
-        "jg",
-        "极光 · Jiguang",
-        "Device control asks for Android ID or IDFA. Use only the official page.",
-        "设备退出页面要求 Android ID 或 IDFA，仅在官方页面处理。",
-        "裝置退出頁面要求 Android ID 或 IDFA，僅在官方頁面處理。",
-        "Apenas na página oficial. O formulário pede o Android ID ou IDFA."
-      ],
-      [
-        "um",
-        "友盟+ · Umeng",
-        "Check how to decline participation in data analysis. The app can help.",
-        "查询退出数据分析的方式，也可联系应用运营者。",
-        "查詢退出資料分析的方式，也可聯絡應用程式營運者。",
-        "Consulte o processo de recusa da análise de dados. Pode recorrer à aplicação."
-      ],
-      [
-        "tdp",
-        "TalkingData",
-        "Use the app developer if the device page does not use HTTPS.",
-        "退出页面没有使用 HTTPS 时，请通过应用开发者办理。",
-        "退出頁面未使用 HTTPS 時，請透過應用程式開發者辦理。",
-        "Recorra ao responsável pela aplicação se a página não usar HTTPS."
       ],
       [
         "report",
@@ -328,43 +280,9 @@
         "可查询服务中心并索取客户个人资料申请表。",
         "可使用門市查詢功能，向服務中心索取客戶個人資料申請暨處理回覆單。",
         "Localize um centro de serviço e peça o formulário de dados pessoais do cliente."
-      ],
-      [
-        "bridge",
-        "宇匯 · Bridgewell",
-        "Use the cookie control in the affected browser for personalised ads.",
-        "在使用的浏览器中操作个性化广告 Cookie 控件。",
-        "請在使用的瀏覽器中設定個人化廣告 Cookie。",
-        "No navegador em causa, consulte a opção sobre cookies de publicidade personalizada."
-      ],
-      [
-        "vpon",
-        "Vpon",
-        "Section G covers browser and device controls. Clearing cookies may reset your choice.",
-        "第 G 节介绍浏览器与设备选项。清除 Cookie 后可能需要重新操作。",
-        "第 G 節介紹瀏覽器與裝置選項。清除 Cookie 後可能須重新設定。",
-        "Consulte a secção G. Depois de apagar os cookies pode ter de repetir a escolha."
       ]
     ],
-    "general": [],
-    "work": [
-      [
-        "around",
-        "AroundDeal",
-        "Requires name, company, email, both AroundDeal and LinkedIn profile URLs and country of residence. Ask for an alternative if needed.",
-        "须提供姓名、公司、邮箱、AroundDeal 和领英的档案链接及居住国家或地区。可询问其他核验方式。",
-        "須提供姓名、公司、電郵、AroundDeal 及 LinkedIn 的檔案連結和居住國家或地區。可查詢其他驗證方式。",
-        "Pede nome, empresa, endereço electrónico, ligações para ambos os perfis (AroundDeal e LinkedIn) e país de residência. Pode pedir uma alternativa."
-      ],
-      [
-        "lusha",
-        "Lusha",
-        "The removal form keeps supplied identifiers on a suppression list to prevent re-listing. Provide only the matches you intend to block.",
-        "表格所填标识会用于防止再次收录。请仅提供要屏蔽的联系方式。",
-        "表格所填識別資料將用於避免再次收錄。請只提供需封鎖的聯絡資料。",
-        "Os identificadores fornecidos ficam numa lista de exclusão. Forneça apenas os dados a excluir."
-      ]
-    ]
+    "general": []
   },
   "sources": {
     "cn": [
@@ -414,24 +332,11 @@
     "general": []
   },
   "links": {
-    "qcc": "https://help.qcc.com/spt/support/handle-contact",
-    "qhome": "https://help.qcc.com/spt/support/home",
-    "ty": "https://static.tianyancha.com/webview/rights_privacy_v3.html",
     "baidu": "https://service.baidu.com/personalinformation",
-    "bhaoma": "https://haoma.baidu.com/",
-    "bhaomaPolicy": "https://haoma.baidu.com/privacy/index.html",
-    "jg": "https://www.jiguang.cn/disclaimer",
-    "jgp": "https://www.jiguang.cn/license/privacy",
-    "um": "https://dip.umeng.com/opt_out.html",
-    "ump": "https://www.umeng.com/policy.html",
-    "td": "https://www.talkingdata.com/optout.jsp?languagetype=zh_cn",
-    "tdp": "https://www.talkingdata.com/sdkprivacy.jsp?languagetype=zh_cn",
     "pipl": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
     "reg": "https://www.cac.gov.cn/2024-09/30/c_1729384452307680.htm",
-    "app": "https://www.miit.gov.cn/jgsj/waj/wjfb/art/2020/art_8663d2afe61b40c3beb7c65bf6ec2a64.html",
     "com": "https://app.www.gov.cn/govdata/gov/202403/19/513111/article.html",
     "report": "https://12321.cn/user",
-    "r12377": "https://www.12377.cn/jbxzxq/qqljbxzxq.html",
     "hk": "https://www.pcpd.org.hk/english/publications/files/GN_DM_e.pdf",
     "hko": "https://www.pcpd.org.hk/english/news_events/media_statements/files/opt_out_e.pdf",
     "hkzh": "https://www.pcpd.org.hk/tc_chi/news_events/media_statements/files/opt_out_c.pdf",
@@ -443,14 +348,6 @@
     "monic": "https://monic.mo/html/notice/2019/improvement_whois_function_0612_eng.html",
     "tw": "https://law.pdpc.gov.tw/LawContent.aspx?id=FL010627&media=print",
     "twc": "https://www.pdpc.gov.tw/News_Html/100/",
-    "cht": "https://123.cht.com.tw/",
-    "vpon": "https://www.vpon.com/zh-hant/privacy-policy/",
-    "bridge": "https://www.bridgewell.com/privacy/",
-    "around": "https://www.arounddeal.com/remove-profile",
-    "aroundData": "https://www.arounddeal.com/blog/unlocking-sales-and-marketing-success-in-the-asia-pacific-region",
-    "aroundPolicy": "https://www.arounddeal.com/privacy-center/privacy-policy",
-    "lusha": "https://www.lusha.com/privacy-center/request-removal/",
-    "lushaData": "https://www.lusha.com/data/",
-    "lushaPolicy": "https://www.lusha.com/privacy-articles/why-do-i-have-to-give-lusha-more-information/"
+    "cht": "https://123.cht.com.tw/"
   }
 }

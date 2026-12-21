@@ -170,6 +170,9 @@ def run_tool(name, args):
         forms = []
         for r in records.forms_waiting(state):
             item = {'ref': r['ref'], 'broker': state['brokers'][r['broker']]['name'], 'form_page': formcheck.request_form(state, r)}
+            broker = state['brokers'][r['broker']]
+            if broker.get('regional'):
+                item.update(instructions=broker['instructions'], contact_source=broker['contact_source'])
             note, hold = formcheck.saved_check(state, r)
             if note:
                 item['what_it_asks'] = note
@@ -178,6 +181,8 @@ def run_tool(name, args):
                                  **{key: profile[key] for key in ('city', 'region', 'country') if key in profile and not regions.region(profile)}, 'request_text': r['body']}
             forms.append(item)
         out = {'forms': forms, 'page_for_the_person': pages.write_forms_page(state)}
+        if profile['place'] in regions.PLACES:
+            out['self_service'] = regions.manual(profile['place'], args.get('match', ''))
     elif name == 'fdb_check_inbox':
         if not os.environ.get('FDB_SMTP_PASS'):
             raise errors.Oops('Reading the mailbox from here needs FDB_SMTP_PASS set to an app password, which only the person can create. Without it, ask them to paste each reply and use fdb_read_reply.')

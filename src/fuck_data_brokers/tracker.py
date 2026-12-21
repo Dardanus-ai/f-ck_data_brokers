@@ -35,7 +35,7 @@ def prepare(state, limit=20, match='', forms=False, everything=False, confirm=No
             break
         if key in asked or key in skipped or broker.get('same_as') or broker.get('left_out'):
             continue
-        if keys is not None and key not in keys or want not in broker['name'].lower() or not app_ok(state, key, want) or not telecom.tel_ok(state, key) or not laws.covers(profile['place'], broker, key) or not business_ok(state, broker, want) or (broker.get('email') or not addresses.form_url(broker) if forms else not broker.get('email')):
+        if keys is not None and key not in keys or not regions.contains(broker, want) or not app_ok(state, key, want) or not telecom.tel_ok(state, key) or not laws.covers(profile['place'], broker, key) or not business_ok(state, broker, want, key) or (broker.get('email') or not addresses.form_url(broker) if forms else not broker.get('email')):
             continue
         if not made and confirm is not None and not confirm():
             break
@@ -66,11 +66,14 @@ def app_ok(state, key, want):
     return not roster.apps_avoided(state) and bool(want)
 
 
-def business_ok(state, broker, want):
+def business_ok(state, broker, want, key=''):
     """Issue #94: a company that sells the contact details of people at work (B2B lists for sales teams) is a class of
     its own. It gets a letter only when the person asked for that class. Any other broker is always fine here.
     state.get('business') is True once they ran "business on"; `want` is the text given to letters --match, lower case, '' if none.
     Naming one in full writes to that one only: a word that merely appears in its name ("data") never opens the class."""
+    if broker.get('regional'):
+        return regions.exact(broker, want) or (broker['mode'] == 'work' and bool(state.get('business'))
+                                                and key in state.get('regional_work', ()))
     return not broker.get('business') or bool(state.get('business')) or want == broker['name'].lower()
 
 
@@ -195,7 +198,7 @@ def send_all(state, limit=20, password=None, interactive=False, first_letters=Tr
         if bounced:  # as a bounce reply: their form if they have one, otherwise the address is dead
             records.clear_mail(state, lambda m: m['ref'] == item['ref'], sent=False)
             request['bounced_to'] = item['to']
-            request.update(state='form', via='form', body=templates.form_text(profile, request['law'], item['ref'])) if addresses.form_url(state['brokers'][request['broker']]) else request.update(state='bounced')
+            request.update(state='form', via='form', body=templates.form_text(profile, request['law'], item['ref'], request['broker'])) if addresses.form_url(state['brokers'][request['broker']]) else request.update(state='bounced')
             records.log(request, 'Bounced: ' + item['to'] + ' does not exist.')
             done.append(item['ref'] + ' (bounced: ' + item['to'] + ' does not exist)')
             storage.save(state)

@@ -25,6 +25,7 @@ def set_profile(state, name, email, city, region, country, place, email2='', rep
         raise errors.Oops(next(why for fine, why in checks if not fine))
     previous = state.get('profile') or {}
     if previous.get('place') != place and (place in regions.PLACES or regions.region(previous)):
+        state.pop('regional_work', None)
         state['business'] = False  # no carry-over of a broad work-contact choice to a new region
     state['profile'] = {'name': name, 'email': email, **({'email2': email2} if email2 else {}), **({'alias_domain': alias_domain} if alias_domain else {}), 'city': ' '.join(str(city).split()), 'region': ' '.join(str(region).split()), 'country': ' '.join(str(country).split()), 'place': place, **({'reply_only': True} if reply_only else {})}
     return state['profile']
@@ -112,7 +113,10 @@ def more(state):
     place = need_profile(state)['place']
     if regions.region(state['profile']) and place not in regions.PLACES:
         return [regions.CHECK]
-    return [text for places, text in MORE if place in places] + registry.identifier_steps(place)
+    steps = [text for places, text in MORE if place in places]
+    if place in regions.PLACES:
+        return steps + [b['name'] + ' — ' + b['instructions']['en'] + ' ' + b['rights_url'] for b in regions.manual(place)]
+    return steps + registry.identifier_steps(place)
 
 
 def need_profile(state):

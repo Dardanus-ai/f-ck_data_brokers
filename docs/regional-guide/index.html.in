@@ -109,7 +109,7 @@ footer{font-size:13px;padding:0 0 32px}
 <script>
 'use strict';
 const el = id => document.getElementById(id);
-const {texts, ui, links, routes, sources, work} = JSON.parse(el('data').textContent);
+const {texts, ui, links, routes, sources, providers} = JSON.parse(el('data').textContent);
 const languages = {'zh-Hans':'简体中文','zh-Hant':'繁體中文',en:'English',pt:'Português'};
 const places = ['cn','hk','mo','tw','general'];
 const types = ['marketing','removal','profile','followup','verify','listing','device'];
@@ -169,15 +169,23 @@ function render(focusKind=false) {
   show('where',u.where);
   show('hint',u.hints[idx]);
   const list=routes[region].slice();
-  if(region==='cn' && kind==='device') list.unshift(...list.splice(4,3));
-  if(kind==='profile') list.unshift(...(work[region] || []));
-  el('routes').replaceChildren(...list.map(([id,title,...copy])=>{
+  const group=(providers[region] || []).slice().sort((a,b)=>Number(b[2]===kind)-Number(a[2]===kind));
+  const labels={en:['Coverage','Instructions'],'zh-Hans':['覆盖依据','操作说明'],'zh-Hant':['涵蓋範圍','操作說明'],pt:['Cobertura','Instruções']}[locale];
+  const cards=group.map(([id,title,category,copy])=>{
+    const div=document.createElement('div');
+    div.append(link(id,title),element('p',copy[locale],'small'));
+    const more=element('p','','small');
+    more.append(link(id+'-coverage',labels[0]));
+    if(links[id+'-instructions']) more.append(' · ',link(id+'-instructions',labels[1]));
+    div.append(more);
+    return div;
+  });
+  el('routes').replaceChildren(...cards,...list.map(([id,title,...copy])=>{
     const div=document.createElement('div');
     div.append(link(id,title),element('p',copy[names.indexOf(locale)],'small'));
     return div;
   }));
   const refs=sources[region].slice();
-  if(kind==='profile') for(const [id,title] of work[region] || []) refs.push([id+'Policy',title]);
   el('sources').replaceChildren(...(refs.length?[element('strong',u.source,'cap'),...refs.map(([id,title])=>link(id,title))]:[]));
   show('notice','');
 }

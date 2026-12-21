@@ -1,11 +1,14 @@
 """Positive regional coverage at selection, review, form and delivery time."""
 
+import contextlib
+import io
+import json
 import os
 from pathlib import Path
 from unittest import mock
 
-from fuck_data_brokers import (commands, errors, formcheck, laws, mcp_server, optouts, pages,
-                               person, prompts, records, regions, registry, replies, roster, storage, tracker)
+from fuck_data_brokers import (cli, commands, errors, formcheck, laws, mcp_server, optouts, pages,
+                               person, prompts, records, regions, registry, replies, roster, storage, templates, tracker)
 
 from .support import FdbCase
 
@@ -33,11 +36,13 @@ class RegionalCoverageTests(FdbCase):
                 self.select(place)
                 with mock.patch.object(registry, 'gather', side_effect=AssertionError('Global import')):
                     report = roster.load_brokers(self.state)
-                    self.assertEqual((report['in_registry'], report['with_email']), (2, 1))
+                    size = {'china': 11, 'hong_kong': 8, 'macao': 6, 'taiwan': 7}[place]
+                    self.assertEqual((report['in_registry'], report['with_email']), (size, 7 if place == 'china' else 3))
                 self.assertFalse(roster.business(self.state)['written_to'])
-                self.assertEqual(tracker.status(self.state)['brokers_known'], 2)
+                self.assertEqual(tracker.status(self.state)['brokers_known'], size)
                 companies = roster.find_brokers(self.state)['brokers']
-                self.assertEqual([c['name'] for c in companies], ['AroundDeal', 'Lusha Systems, Inc'])
+                self.assertEqual(len(companies), size)
+                self.assertTrue({'AroundDeal', 'Lusha Systems, Inc'}.issubset(c['name'] for c in companies))
                 for row in companies:
                     self.assertTrue(all(row[k].startswith('https://') for k in ('evidence', 'rights_url')))
                 self.assertFalse(tracker.prepare(self.state))
@@ -47,10 +52,14 @@ class RegionalCoverageTests(FdbCase):
                 self.assertFalse(tracker.prepare(self.state, match='My Company', keys={'custom'}))
                 with self.assertRaises(errors.Oops):
                     roster.add_broker(self.state, 'Other', 'privacy@example.com')
-                letter, = tracker.prepare(self.state, 9999)
-                form, = tracker.prepare_forms(self.state, 9999)
-                self.assertEqual((letter['broker'], form['broker']), ('ca-1052', 'more-arounddeal'))
-                for request in (letter, form):
+                letters = tracker.prepare(self.state, 9999)
+                forms = tracker.prepare_forms(self.state, 9999)
+                self.assertEqual({q['broker'] for q in letters}, {'ca-1052', 'ca-1064', 'more-signalhire'})
+                self.assertEqual({q['broker'] for q in forms}, {'more-arounddeal', 'ca-1083', 'more-moltsets'} |
+                                 ({'ca-1320'} if place != 'macao' else set()))
+                letter = next(q for q in letters if q['broker'] == 'ca-1052')
+                form = next(q for q in forms if q['broker'] == 'more-arounddeal')
+                for request in letters + forms:
                     self.assertEqual(request['law'], laws.PLACES[place][1])
                     self.assertIn(term, request['body'])
                     self.assertIn('known@example.com', request['body'])
@@ -65,6 +74,135 @@ class RegionalCoverageTests(FdbCase):
                 self.assertNotIn('javascript:', page)
                 self.assertIn('李小明', page)
 
+    def test_route_matrix_covers_each_supported_and_unsupported_pair(self):
+        all_places = set(regions.PLACES)
+        expected = {k: all_places for k in ('ca-1052', 'more-arounddeal', 'ca-1064', 'more-signalhire',
+                                            'ca-1083', 'more-moltsets', 'step-infobel')}
+        expected.update({k: {'china'} for k in ('more-tungee', 'more-qichamao', 'more-qixinbao', 'more-dnb-cn',
+                         'step-qcc', 'step-shuidi', 'step-tianyancha', 'step-jiguang', 'step-umeng',
+                         'step-talkingdata', 'step-baidu', 'step-tencent', 'step-360', 'step-dianhua')})
+        expected['ca-1320'] = all_places - {'macao'}
+        expected['step-vpon'] = all_places - {'china'}
+        expected['step-bridgewell'] = expected['step-whoscall'] = expected['step-dnb-tw'] = {'taiwan'}
+        expected['step-hkjunkcall'] = expected['more-dnb-hk'] = {'hong_kong'}
+        data = json.loads(self.more.read_text(encoding='utf-8'))
+        self.assertEqual(set(data['regional']), set(expected))
+        for place in all_places:
+            self.state = storage.load()
+            self.select(place)
+            roster.business(self.state, True)
+            reviewed = regions.reviewed(place)
+            for key, places in expected.items():
+                with self.subTest(place=place, key=key):
+                    row = data['regional'][key]
+                    self.assertEqual(set(row['coverage']), places)
+                    self.assertEqual(key in reviewed, place in places)
+                    if key in reviewed:
+                        self.assertEqual(reviewed[key]['evidence'], row['coverage'][place])
+                    if key not in reviewed or row['mode'] == 'manual':
+                        self.assertNotIn(key, self.state['brokers'])
+                        # A cached or hand-added entry with a plausible name cannot make this route sendable.
+                        with mock.patch.dict(self.state['brokers'], {key: {**row, 'only': [place]}}):
+                            for form in (False, True):
+                                self.assertFalse(tracker.prepare(self.state, match=row['name'], forms=form, keys={key}))
+                        continue
+                    made, = tracker.prepare(self.state, match=row.get('alias', row['name']), forms=not row['email'])
+                    self.assertEqual(made['broker'], key)
+                    self.assertTrue(regions.allowed(self.state, made))
+                    if row['email']:
+                        self.assertEqual(records.unsent(self.state)[-1]['to'], row['email'])
+                    else:
+                        self.assertEqual(formcheck.request_form(self.state, made), row['rights_url'])
+                    if key == 'ca-1064':
+                        self.assertIn('Privacy Request', made['subject'])
+                    if key.startswith('more-dnb-'):
+                        self.assertIn('licensed for B2B marketing', made['body'])
+                        self.assertNotIn('customer searches', made['body'])
+
+    def test_named_requests_keep_their_scope_through_forms_and_followups(self):
+        for place, key, scope in [('china', 'more-qixinbao', 'official register'),
+                                  ('china', 'more-dnb-cn', 'licensed for B2B marketing'),
+                                  ('hong_kong', 'more-dnb-hk', 'licensed for B2B marketing')]:
+            with self.subTest(place=place, key=key):
+                self.state = storage.load()
+                self.select(place)
+                broker = regions.reviewed(place)[key]
+                profile = person.for_broker(self.state['profile'], broker)
+                law = laws.PLACES[place][1]
+                title, body = templates.first_letter(profile, broker, law, 'TEST')
+                self.assertIn(scope, body)
+                self.assertIn('known@example.com', body)
+                self.assertNotIn('customer searches', body)
+                self.assertEqual(templates.form_text(profile, law, 'TEST', key), body)
+                request = dict(subject=title, ref='TEST', sent_at=1234567890, state='sent')
+                reminder = templates.reminder_letter(profile, broker, law, request)[1]
+                self.assertNotRegex(reminder, '刪除|删除')
+                for kind in ('wants_id', 'refused'):
+                    text = templates.answer_letter(profile, broker, law, request, kind)[1]
+                    self.assertNotIn('stop publishing, selling and sharing', text)
+                    self.assertIn('original request', text)
+
+    def test_removing_a_market_or_a_source_fails_closed(self):
+        data = json.loads(self.more.read_text(encoding='utf-8'))
+        record = data['regional']['more-signalhire']
+        record['coverage'].pop('macao')
+        self.assertNotIn('more-signalhire', regions.select(data, 'macao'))
+        self.assertIn('more-signalhire', regions.select(data, 'china'))
+        for field, invalid in (('coverage', []), ('coverage', {'china': 'unknown'}), ('contact_source', ''),
+                               ('checked', ''), ('rights_url', 'http://example.com'), ('mode', 'unknown')):
+            with mock.patch.dict(record, {field: invalid}):
+                self.assertNotIn('more-signalhire', regions.select(data, 'china'))
+        data['dead'][record['email']] = 'retired'
+        self.assertNotIn('more-signalhire', regions.select(data, 'china'))
+
+    def test_expansion_does_not_enlarge_previously_saved_consent(self):
+        self.select('china')
+        self.state['business'] = True
+        self.state.pop('regional_work', None)
+        roster.keep_current(self.state)
+        self.assertFalse(tracker.prepare(self.state))
+        self.assertFalse(tracker.prepare_forms(self.state))
+        roster.business(self.state, True)
+        self.state['regional_work'] = ['ca-1052', 'more-arounddeal']
+        storage.save(self.state)
+        self.state = roster.keep_current(storage.load())
+        self.assertEqual([r['broker'] for r in tracker.prepare(self.state)], ['ca-1052'])
+        self.assertEqual([r['broker'] for r in tracker.prepare_forms(self.state)], ['more-arounddeal'])
+        roster.business(self.state, True)
+        self.assertEqual({r['broker'] for r in tracker.prepare(self.state)}, {'ca-1064', 'more-signalhire'})
+        self.assertFalse(tracker.prepare(self.state, match='企'))
+        selected, = tracker.prepare(self.state, match='启信宝')
+        self.assertIn('不要求更改企业登记', selected['body'])
+        self.assertEqual(roster.find_brokers(self.state, 'Qixinbao')['matching'], 1)
+        self.assertEqual(roster.skip_brokers(self.state, 'Qixinbao')['brokers'], ['启信宝'])
+        self.assertNotIn(selected['ref'], self.state['requests'])
+        self.select('macao')
+        self.assertFalse(records.unsent(self.state))
+        self.assertFalse(records.forms_waiting(self.state))
+        self.assertFalse(roster.find_brokers(self.state, '启信宝')['matching'])
+
+    def test_manual_routes_never_use_the_person_or_appear_in_the_outbox(self):
+        self.select('china')
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            commands.do_find(self.state, '企查查')
+            commands.do_forms(self.state, match='Shuidi')
+        self.assertIn('help.qcc.com', out.getvalue())
+        self.assertIn('shuidi.cn/self-service/contact', out.getvalue())
+        self.assertNotIn('李小明', out.getvalue())
+        self.assertNotIn('known@example.com', out.getvalue())
+        self.assertFalse(self.state['requests'])
+        storage.save(self.state)
+        with io.TextIOWrapper(io.BytesIO(), encoding='cp1252') as pipe, contextlib.redirect_stdout(pipe):
+            self.assertEqual(cli.main(['find', 'Qichacha']), 0)
+            self.assertEqual(pipe.encoding, 'cp1252')
+            self.assertIn('企查查', pipe.buffer.getvalue().decode('utf-8'))
+        step, = mcp_server.call_tool('fdb_find_brokers', {'text': 'Jiguang'})['self_service']
+        self.assertEqual(step['name'], '极光')
+        self.assertFalse(mcp_server.call_tool('fdb_forms', {'match': 'Jiguang'})['forms'])
+        self.select('taiwan')
+        self.assertFalse(roster.find_brokers(self.state, 'Jiguang')['self_service'])
+        self.assertIn('Bridgewell', ' '.join(person.more(self.state)))
+
     def test_scheduled_runs_do_not_enrol_anyone_and_skip_still_wins(self):
         self.select('cn')
         initial = tracker.routine(self.state, limit=1000, send=True)
@@ -72,7 +210,7 @@ class RegionalCoverageTests(FdbCase):
         roster.business(self.state, True)
         self.state['skip'] = ['ca-1052']
         result = tracker.routine(self.state, limit=1000)
-        self.assertEqual((result['waiting_to_send'], result['forms_waiting']), (0, 1))
+        self.assertEqual((result['waiting_to_send'], result['forms_waiting']), (2, 4))
         roster.business(self.state, False)
         self.assertEqual(records.forms_waiting(self.state), [])
 
@@ -85,7 +223,7 @@ class RegionalCoverageTests(FdbCase):
         with server, no_wait, mock.patch.dict(os.environ, {'FDB_SMTP_HOST': 'smtp.example.com'}):
             self.assertEqual(tracker.send_all(self.state, password='app-password-for-test'), [letter['ref']])
         message, = seen['messages']
-        self.assertEqual(message['To'], regions.reviewed()['ca-1052']['email'])
+        self.assertEqual(message['To'], regions.reviewed('china')['ca-1052']['email'])
         self.assertIn('职业档案', str(message['Subject']))
         self.assertIn('第四十七条', message.get_content())
         self.assertEqual(records.forms_waiting(self.state), [form])
@@ -130,8 +268,8 @@ class RegionalCoverageTests(FdbCase):
     def test_a_changed_destination_missing_evidence_or_regional_move_blocks_delivery(self):
         self.select('hk')
         roster.business(self.state, True)
-        letter, = tracker.prepare(self.state)
-        form, = tracker.prepare_forms(self.state)
+        letter, = tracker.prepare(self.state, match='Lusha Systems, Inc')
+        form, = tracker.prepare_forms(self.state, match='AroundDeal')
         broker = self.state['brokers'][letter['broker']]
         with mock.patch.dict(broker, {'email': 'new@example.com'}):
             self.assertFalse(records.unsent(self.state))

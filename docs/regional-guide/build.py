@@ -14,13 +14,19 @@ from fuck_data_brokers import optouts, regions
 
 def guide():
     data = json.loads((HERE / 'guide.json').read_text(encoding='utf-8'))
-    # A route needs both translated instructions and the exact reviewed removal page.
-    reviewed = {b['rights_url']: b['only'] for b in regions.reviewed().values()}
-    work = data['routes'].pop('work')
-    data['work'] = {
-        code: [row for row in work if place in reviewed.get(data['links'][row[0]], ())]
-        for place, code in regions.PLACES.items()
-    }
+    # Each route, including its evidence, must come from the selected place.
+    data['providers'] = {}
+    for place, code in regions.PLACES.items():
+        providers = []
+        for key, row in regions.reviewed(place).items():
+            route = code + '-' + key
+            data['links'][route] = row['rights_url']
+            data['links'][route + '-coverage'] = row['evidence']
+            if row['contact_source'] != row['rights_url']:
+                data['links'][route + '-instructions'] = row['contact_source']
+            title = row['name'] + (' · ' + row['alias'] if row.get('alias') else '')
+            providers.append([route, title, row['category'], row['instructions']])
+        data['providers'][code] = providers
     data['texts'] = {}
     for code, languages in optouts.REQUESTS.items():
         kinds = ['marketing', 'removal', 'profile', 'followup', 'verify']

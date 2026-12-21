@@ -80,7 +80,10 @@ def take(state, found):
 def load_regional(state):
     """Use the shipped snapshot independently of the worldwide registry and cached addresses."""
     place = state['profile']['place']
-    found = {k: copy.deepcopy(b) for k, b in regions.reviewed().items() if place in b['only']}
+    found = {k: copy.deepcopy(b) for k, b in regions.reviewed(place).items() if b['mode'] != 'manual'}
+    # Reconfirm an older blanket choice before enlarging its scope on upgrade.
+    if state.get('business') and 'regional_work' not in state:
+        state['business'] = False
     added = sum(key not in state['brokers'] for key in found)
     state['brokers'].update(found)
     state['lists'] = 'regional:' + place  # leaving the region requires an ordinary refresh
@@ -256,11 +259,22 @@ def find_brokers(state, text='', limit=50):
     letters = {}  # issue 115: the reference a reply needs, when the broker rewrote the subject line
     for r in sorted(state['requests'].values(), key=lambda r: r.get('sent_at') or 0):
         letters.setdefault(r['broker'], []).append({'ref': r['ref'], 'state': r['state'], 'sent': clock.day(r['sent_at']) if r.get('sent_at') else '', 'theirs': r.get('their_ref', '')})
+    def unasked(key, broker):
+        if broker.get('regional'):
+            if broker['mode'] == 'named':
+                return 'only by full name, even with business on'
+            return 'not asked yet' if state.get('business') and key in state.get('regional_work', ()) else 'choose by full name or run business on'
+        return app_status if is_app(key) else TEL_STATUS if key.startswith('tel-') else later if broker.get('business') else 'not asked yet'
+
     found = [{'name': b['name'], 'email': b.get('email', ''), 'website': b.get('website', ''), 'from': b.get('source', ''),
-              **({k: b[k] for k in ('rights_url', 'evidence', 'checked')} if b.get('regional') else {}),
-              'status': 'skipped by you' if key in skipped else asked.get(key, app_status if is_app(key) else TEL_STATUS if key.startswith('tel-') else later if b.get('business') else 'not asked yet'), 'requests': letters.get(key, [])}
-             for key, b in sorted(regions.available(state).items(), key=lambda item: item[1]['name'].lower()) if want in b['name'].lower()]
-    return {'matching': len(found), 'brokers': found[:limit]}
+              **({k: b[k] for k in ('rights_url', 'evidence', 'contact_source', 'checked', 'mode', 'instructions', 'alias') if k in b} if b.get('regional') else {}),
+              'status': 'skipped by you' if key in skipped else asked.get(key, unasked(key, b)), 'requests': letters.get(key, [])}
+             for key, b in sorted(regions.available(state).items(), key=lambda item: item[1]['name'].lower()) if regions.contains(b, want)]
+    result = {'matching': len(found), 'brokers': found[:limit]}
+    place = (state.get('profile') or {}).get('place')
+    if place in regions.PLACES:
+        result['self_service'] = regions.manual(place, want)[:limit]
+    return result
 
 
 WORK_CONTACTS = ('Some companies sell the contact details of people at work: name, job, work email and phone, to sales teams. '
@@ -270,11 +284,14 @@ WORK_CONTACTS = ('Some companies sell the contact details of people at work: nam
 def business(state, on=None):
     """Companies that sell work contacts (issue #94): say where things stand, or turn letters to them on or off.
     Turned off, a first letter written for one of them and not yet sent is thrown away, as skip does; one that went out carries on."""
+    place = (state.get('profile') or {}).get('place')
     if on is not None:
         state['business'] = bool(on)
+        if place in regions.PLACES:
+            state['regional_work'] = [k for k, b in regions.reviewed(place).items() if on and b['mode'] == 'work']
     if on is False:
         unwanted_business(state)
-    return {'written_to': bool(state.get('business')), 'companies': sum(1 for b in regions.available(state).values() if b.get('business') and not b.get('same_as')), 'what': WORK_CONTACTS}
+    return {'written_to': bool(state.get('business')), 'companies': sum(1 for b in regions.available(state).values() if b.get('business') and b.get('mode') != 'named' and not b.get('same_as')), 'what': regions.TIP if place in regions.PLACES else WORK_CONTACTS}
 
 
 def unwanted_business(state):
@@ -300,7 +317,7 @@ def skip_brokers(state, text, undo=False):
         return {'set_aside': records.clear_mail(state, records.follow_up(state, ref, label, 'skip'), sent=False)}
     if not want:
         raise errors.Oops('Say which brokers: a word from their name.')
-    keys = [request['broker']] if request else [key for key, b in regions.available(state).items() if want in b['name'].lower()]
+    keys = [request['broker']] if request else [key for key, b in regions.available(state).items() if regions.contains(b, want)]
     skipped = set(state.get('skip', []))
     skipped = skipped - set(keys) if undo else skipped | set(keys)
     state['skip'] = sorted(skipped)

@@ -154,10 +154,15 @@ def write_forms_page(state):
                          '" target="_blank" rel="noopener noreferrer">Inspect the page</a></p></section>')
             continue
         needs = telecom.form_needs(request['broker'])
+        guidance = ''
+        if broker.get('regional'):
+            language = 'zh-Hans' if profile['place'] == 'china' else 'zh-Hant'
+            guidance = ('<p>' + e(broker['instructions']['en']) + ' ' + e(broker['instructions'][language]) + '</p>'
+                        '<p><a href="' + e(broker['contact_source']) + '" target="_blank" rel="noopener noreferrer">Provider instructions</a></p>')
         phone = (state.get('telecom') or {}).get(request['broker'], {}).get('phone', '')
         cards.append('<section><h2>' + e(broker['name']) + ' <small>' + e(request['ref']) + '</small>' + kind + '</h2>'
                      '<p><a class="go" href="' + e(formcheck.request_form(state, request)) + '" target="_blank" rel="noopener noreferrer">Open their form</a></p>'
-                     + ('<p><b>What it asks:</b> ' + e(note) + '</p>' if note else '') + ('<p><b>It needs:</b> ' + e(needs) + '.</p>' if needs else '') +
+                     + guidance + ('<p><b>What it asks:</b> ' + e(note) + '</p>' if note else '') + ('<p><b>It needs:</b> ' + e(needs) + '.</p>' if needs else '') +
                      '<p>Paste as needed: <button data-copy="' + e(profile['name']) + '">Copy name</button> '
                      + ''.join('<button data-copy="' + e(address) + '">Copy ' + 'other ' * bool(n) + 'email</button> ' for n, address in enumerate(person.lookup_emails(profile)))
                      + ('' if broker.get('regional') else location_buttons) + ('<button data-copy="' + e(phone) + '">Copy phone</button> ' if phone else '') + '<button data-copy="' + e(request['body']) + '">Copy request text</button></p>'

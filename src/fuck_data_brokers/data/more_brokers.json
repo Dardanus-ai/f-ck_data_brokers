@@ -3048,27 +3048,580 @@
   }
  ],
  "regional": {
+  "more-dnb-cn": {
+   "name": "Dun & Bradstreet China",
+   "alias": "邓白氏",
+   "email": "ChinaSAR@dnb.com",
+   "website": "https://www.dnb.com.cn",
+   "rights_url": "https://www.dnb.com.cn/legal-terms/privacy.html",
+   "contact_source": "https://www.dnb.com.cn/legal-terms/privacy.html",
+   "coverage": {
+    "china": "https://www.dnb.com.cn/legal-terms/privacy.html"
+   },
+   "mode": "named",
+   "category": "marketing",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Request exclusion from licensed B2B marketing lists only. This does not change credit, compliance or official records.",
+    "zh-Hans": "只申请从对外提供的企业营销名单中移除本人联系方式，不涉及信用报告、合规审查或官方登记。",
+    "zh-Hant": "只申請從提供予客戶的商業促銷名單中移除本人聯絡資料，不涉及信貸報告、合規審查或官方登記。",
+    "pt": "Peça a exclusão das listas de marketing empresarial. Os registos de crédito, conformidade e registo oficial ficam intactos."
+   }
+  },
+  "more-dnb-hk": {
+   "name": "Dun & Bradstreet Hong Kong",
+   "alias": "鄧白氏",
+   "email": "",
+   "website": "https://www.dnb.com.hk",
+   "rights_url": "https://www.dnb.com.hk/privacy-policy",
+   "contact_source": "https://www.dnb.com.hk/privacy-policy",
+   "coverage": {
+    "hong_kong": "https://www.dnb.com.hk/privacy-policy"
+   },
+   "mode": "named",
+   "category": "marketing",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Under “Choice” check the scope, then use “Your Privacy Choices” for a data subject request. Request exclusion from licensed B2B marketing lists only. This does not change credit, compliance or official records.",
+    "zh-Hans": "阅读“Choice”后，通过“Your Privacy Choices”提出个人资料请求。只申请从对外提供的企业营销名单中移除本人联系方式，不涉及信用报告、合规审查或官方登记。",
+    "zh-Hant": "請先閱讀「Choice」，再透過「Your Privacy Choices」提出個人資料要求。只申請從提供予客戶的商業促銷名單中移除本人聯絡資料，不涉及信貸報告、合規審查或官方登記。",
+    "pt": "Consulte «Choice» e siga «Your Privacy Choices» para apresentar o pedido. Peça a exclusão das listas de marketing empresarial. Os registos de crédito, conformidade e registo oficial ficam intactos."
+   }
+  },
   "ca-1052": {
    "name": "Lusha Systems, Inc",
    "email": "privacy@lusha.com",
    "website": "https://www.lusha.com",
    "rights_url": "https://www.lusha.com/privacy-center/request-removal/",
-   "evidence": "https://www.lusha.com/data/",
    "contact_source": "https://www.lusha.com/legal/personal-information-notice/",
-   "only": ["china", "hong_kong", "macao", "taiwan"],
-   "business": true,
-   "checked": "2026-12-21"
+   "coverage": {
+    "china": "https://www.lusha.com/data/",
+    "hong_kong": "https://www.lusha.com/data/",
+    "macao": "https://www.lusha.com/data/",
+    "taiwan": "https://www.lusha.com/data/"
+   },
+   "mode": "work",
+   "category": "profile",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "The removal form keeps supplied identifiers on a suppression list to prevent re-listing. Provide only the matches you intend to block.",
+    "zh-Hans": "表格所填标识会用于防止再次收录。请仅提供要屏蔽的联系方式。",
+    "zh-Hant": "表格所填識別資料將用於避免再次收錄。請只提供需封鎖的聯絡資料。",
+    "pt": "Os identificadores fornecidos ficam numa lista de exclusão. Forneça apenas os dados a excluir."
+   }
   },
   "more-arounddeal": {
    "name": "AroundDeal",
    "email": "",
    "website": "https://www.arounddeal.com",
    "rights_url": "https://www.arounddeal.com/remove-profile",
-   "evidence": "https://www.arounddeal.com/blog/unlocking-sales-and-marketing-success-in-the-asia-pacific-region",
-   "contact_source": "https://www.arounddeal.com/remove-profile",
-   "only": ["china", "hong_kong", "macao", "taiwan"],
-   "business": true,
-   "checked": "2026-12-21"
+   "contact_source": "https://www.arounddeal.com/privacy-center/privacy-policy",
+   "coverage": {
+    "china": "https://www.arounddeal.com/blog/unlocking-sales-and-marketing-success-in-the-asia-pacific-region",
+    "hong_kong": "https://www.arounddeal.com/blog/unlocking-sales-and-marketing-success-in-the-asia-pacific-region",
+    "macao": "https://www.arounddeal.com/blog/unlocking-sales-and-marketing-success-in-the-asia-pacific-region",
+    "taiwan": "https://www.arounddeal.com/blog/unlocking-sales-and-marketing-success-in-the-asia-pacific-region"
+   },
+   "mode": "work",
+   "category": "profile",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Requires name, company, email, both AroundDeal and LinkedIn profile URLs and country of residence. Ask for an alternative if needed.",
+    "zh-Hans": "须提供姓名、公司、邮箱、AroundDeal 和领英的档案链接及居住国家或地区。可询问其他核验方式。",
+    "zh-Hant": "須提供姓名、公司、電郵、AroundDeal 及 LinkedIn 的檔案連結和居住國家或地區。可查詢其他驗證方式。",
+    "pt": "Pede nome, empresa, endereço electrónico, ligações para ambos os perfis (AroundDeal e LinkedIn) e país de residência. Pode pedir uma alternativa."
+   }
+  },
+  "ca-1064": {
+   "name": "LeadIQ, Inc",
+   "alias": "LeadIQ",
+   "email": "privacy@leadiq.com",
+   "website": "https://leadiq.com",
+   "rights_url": "https://leadiq.com/legal/privacy-policy",
+   "contact_source": "https://leadiq.com/legal/privacy-policy",
+   "coverage": {
+    "china": "https://leadiq.com/c/dfrobot/5a1d9c0f2300005c008ba342/employee-directory?page=1",
+    "hong_kong": "https://leadiq.com/c/hkbitex/5f9c5a0539598c85f45623f1/employee-directory",
+    "macao": "https://leadiq.com/c/sands-china/5b8e12aa1d00008a1675ffbc/employee-directory?page=1",
+    "taiwan": "https://leadiq.com/c/kkday/5a1d98cd2300005c00876a8e/employee-directory"
+   },
+   "mode": "work",
+   "category": "profile",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Use the privacy mailbox and include “Privacy Request” in the subject. Ask for suppression from the professional directory.",
+    "zh-Hans": "通过隐私邮箱申请停止收录职业档案，主题请含有“Privacy Request”。",
+    "zh-Hant": "請透過私隱信箱要求停止收錄職業檔案，主旨請包含「Privacy Request」。",
+    "pt": "Escreva para o endereço de privacidade com «Privacy Request» no assunto e peça a exclusão do directório profissional."
+   }
+  },
+  "more-signalhire": {
+   "name": "SignalHire",
+   "email": "support@signalhire.com",
+   "website": "https://www.signalhire.com",
+   "rights_url": "https://www.signalhire.com/opt-out",
+   "contact_source": "https://www.signalhire.com/opt-out",
+   "coverage": {
+    "china": "https://www.signalhire.com/companies/c-illies-trading-shanghai-co-ltd/employees",
+    "hong_kong": "https://www.signalhire.com/companies/ico-limited-hong-kong/employees",
+    "macao": "https://www.signalhire.com/companies/macau-international-airport-co-ltd/employees",
+    "taiwan": "https://www.signalhire.com/companies/asiatic-fiber-corporation-afc/employees"
+   },
+   "mode": "work",
+   "category": "profile",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Use the profile opt-out form or the support email on that page. Identify only your own profile.",
+    "zh-Hans": "可用移除表单或页面列出的客服邮箱，只指明自己的档案。",
+    "zh-Hant": "可用移除表格或頁面列出的客服電郵，只指明自己的檔案。",
+    "pt": "Use o formulário ou o endereço de apoio indicado na página. Identifique apenas o seu perfil."
+   }
+  },
+  "ca-1083": {
+   "name": "ContactOut",
+   "email": "",
+   "website": "https://contactout.com",
+   "rights_url": "https://contactout.com/optout",
+   "contact_source": "https://contactout.com/privacy_data_subjects",
+   "coverage": {
+    "china": "https://contactout.com/company/Antal-China-9006",
+    "hong_kong": "https://contactout.com/company/InfoTech-Services-Hong-Kong-Limited-17598",
+    "macao": "https://contactout.com/company/ctm-8736904",
+    "taiwan": "https://contactout.com/company/TAIWAN-POWER-COMPANY-22659"
+   },
+   "mode": "work",
+   "category": "profile",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Enter an address already associated with your profile. Complete verification yourself.",
+    "zh-Hans": "填写档案中已有的邮箱并自行验证。",
+    "zh-Hant": "請填寫檔案中已有的電郵地址，並自行驗證。",
+    "pt": "Indique um endereço que já conste do perfil e faça a verificação pessoalmente."
+   }
+  },
+  "ca-1320": {
+   "name": "Wiza",
+   "email": "",
+   "website": "https://wiza.co",
+   "rights_url": "https://wiza.co/optout-contact-info",
+   "contact_source": "https://help.wiza.co/en/articles/12063172-how-to-remove-your-contact-info",
+   "coverage": {
+    "china": "https://wiza.co/d/eccogene/6123",
+    "hong_kong": "https://wiza.co/d/aedas/cec0",
+    "taiwan": "https://wiza.co/d/foxlink/7b8c"
+   },
+   "mode": "work",
+   "category": "profile",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Use this form to stop sharing contact details. Public directory removal has a separate form in the linked instructions.",
+    "zh-Hans": "此表单用于停止提供联系方式。移除公开档案需另用说明中的名录移除表单。",
+    "zh-Hant": "此表格用於停止提供聯絡資料。移除公開檔案須另用說明中的名錄移除表格。",
+    "pt": "Este formulário bloqueia a transmissão de contactos. Para retirar o perfil público, use o outro formulário indicado nas instruções."
+   }
+  },
+  "more-moltsets": {
+   "name": "MoltSets",
+   "email": "",
+   "website": "https://moltsets.com",
+   "rights_url": "https://moltsets.com/privacy-policy/",
+   "contact_source": "https://moltsets.com/privacy-policy/",
+   "coverage": {
+    "china": "https://moltsets.com/our-data/global-coverage/asia-pacific/",
+    "hong_kong": "https://moltsets.com/our-data/global-coverage/asia-pacific/",
+    "macao": "https://moltsets.com/our-data/global-coverage/asia-pacific/",
+    "taiwan": "https://moltsets.com/our-data/global-coverage/asia-pacific/"
+   },
+   "mode": "work",
+   "category": "profile",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Follow “Opt-Out Form” in section 7 of the privacy policy. Check the external provider before entering anything.",
+    "zh-Hans": "在隐私政策第 7 节选择“Opt-Out Form”。填写前先核实外部服务商。",
+    "zh-Hant": "在私隱政策第 7 節選擇「Opt-Out Form」。填寫前先核實外部服務商。",
+    "pt": "Use «Opt-Out Form» na secção 7 da política. Confirme a entidade externa antes de indicar os seus dados."
+   }
+  },
+  "more-qixinbao": {
+   "name": "启信宝",
+   "alias": "Qixinbao",
+   "email": "kefu@qixin.com",
+   "website": "https://www.qixin.com",
+   "rights_url": "https://static-cdn-p.qixin.com/policy/qixinbao_Web/privacy_zh-cn.html",
+   "contact_source": "https://static-cdn-p.qixin.com/policy/qixinbao_Web/privacy_zh-cn.html",
+   "coverage": {
+    "china": "https://cache.qixin.com/html/download.html"
+   },
+   "mode": "named",
+   "category": "listing",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "For your details on a corporate record, ask the privacy team to check the listing. Leave the underlying register alone.",
+    "zh-Hans": "如企业页面列出您的资料，可请隐私团队核查处理。无需更改工商登记。",
+    "zh-Hant": "如企業頁面列出您的資料，可請私隱團隊核查處理。毋須更改工商登記。",
+    "pt": "Se consta de uma ficha de empresa, peça à equipa de privacidade que reveja os seus dados. Preserve o registo oficial."
+   }
+  },
+  "more-qichamao": {
+   "name": "企查猫",
+   "alias": "Qichamao",
+   "email": "666@qichamao.com",
+   "website": "https://www.qichamao.com",
+   "rights_url": "https://www.qichamao.com/html/privacy-v2.html",
+   "contact_source": "https://www.qichamao.com/html/privacy-v2.html",
+   "coverage": {
+    "china": "https://www.qichamao.com/app/app.html"
+   },
+   "mode": "named",
+   "category": "listing",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "If a company listing identifies you, contact the privacy mailbox about your own details only.",
+    "zh-Hans": "如企业名录中有您的信息，可通过隐私邮箱申请只处理本人的资料。",
+    "zh-Hant": "如企業名錄中有您的資料，可透過私隱信箱申請只處理本人的資料。",
+    "pt": "Se uma ficha o identifica, contacte o endereço de privacidade apenas sobre os seus dados."
+   }
+  },
+  "more-tungee": {
+   "name": "探迹",
+   "alias": "Tungee",
+   "email": "service@tungee.com",
+   "website": "https://www.tungee.com",
+   "rights_url": "https://cdn.tungee.com/webview-public/privacy.html",
+   "contact_source": "https://cdn.tungee.com/webview-public/privacy.html",
+   "coverage": {
+    "china": "https://www.tungee.com/about/customer-story-detail/630c6623b966457d74f06c9a.html"
+   },
+   "mode": "named",
+   "category": "listing",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "If your details appear as a sales lead, use the deletion contact in the privacy notice. Keep the account open.",
+    "zh-Hans": "如您的联系方式被列为销售线索，可按隐私政策申请删除相关信息，并保留账号。",
+    "zh-Hant": "如您的聯絡資料被列作銷售線索，可按私隱政策申請刪除相關資料並保留帳戶。",
+    "pt": "Se os seus contactos surgem numa lista de vendas, use o canal de apagamento da política de privacidade. Mantenha a conta activa."
+   }
+  },
+  "step-dnb-tw": {
+   "name": "Dun & Bradstreet Taiwan",
+   "alias": "鄧白氏",
+   "email": "",
+   "website": "https://www.dnb.com.tw",
+   "rights_url": "https://www.dnb.com.tw/Privacy-Policy",
+   "contact_source": "https://www.dnb.com.tw/Privacy-Policy",
+   "coverage": {
+    "taiwan": "https://www.dnb.com.tw/Privacy-Policy"
+   },
+   "mode": "manual",
+   "category": "marketing",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "See 合作廠商行銷 and use the contact at the end of the Taiwan notice. Ask to remove your personal details from the business contact database. Your company’s record may remain.",
+    "zh-Hans": "参阅台湾隐私声明的「合作廠商行銷」，按文末联系方式申请从商业联系数据库中移除本人的联系方式。企业记录可能保留。",
+    "zh-Hant": "請參閱臺灣隱私權聲明的「合作廠商行銷」，透過文末的聯繫方式申請從商業聯繫資料庫移除本人的聯絡資料。公司紀錄仍可能保留。",
+    "pt": "Consulte a secção 合作廠商行銷. Use o contacto no fim da declaração de Taiwan para pedir a remoção dos seus dados pessoais da base de contactos comerciais. O registo da empresa pode permanecer."
+   }
+  },
+  "step-infobel": {
+   "name": "InfobelPRO",
+   "email": "",
+   "website": "https://www.infobelpro.com",
+   "rights_url": "https://www.infobelpro.com/gdpr-best-practices",
+   "contact_source": "https://www.infobelpro.com/privacy",
+   "coverage": {
+    "china": "https://www.infobelpro.com/b2b-data/china",
+    "hong_kong": "https://www.infobelpro.com/b2b-data/hong-kong",
+    "macao": "https://www.infobelpro.com/b2b-data/macao",
+    "taiwan": "https://www.infobelpro.com/b2b-data/taiwan"
+   },
+   "mode": "manual",
+   "category": "profile",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Review the DPO instructions before opening the form. It asks for proof of identity. Do not email an ID.",
+    "zh-Hans": "先阅读数据保护官的说明，表单要求身份证明。请勿通过邮件发送证件。",
+    "zh-Hant": "先閱讀資料保護主任的說明，表格要求身分證明。請勿以電郵寄送證件。",
+    "pt": "Leia as instruções do encarregado antes de abrir o formulário. É pedida prova de identidade. Evite enviar documentos por correio electrónico."
+   }
+  },
+  "step-qcc": {
+   "name": "企查查",
+   "alias": "Qichacha",
+   "email": "",
+   "website": "https://help.qcc.com",
+   "rights_url": "https://help.qcc.com/spt/support/handle-contact",
+   "contact_source": "https://help.qcc.com/spt/support/home",
+   "coverage": {
+    "china": "https://www.qcc.com/"
+   },
+   "mode": "manual",
+   "category": "listing",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Remove a contact on a company page. Ask support if you cannot verify as the business.",
+    "zh-Hans": "移除企业页面上的联系方式。个人无法进行企业认证时请咨询客服。",
+    "zh-Hant": "移除企業頁面上的聯絡資料。個人無法進行企業認證時請聯絡客服。",
+    "pt": "Retire o seu contacto de uma ficha. Se não puder verificar a empresa, fale com o apoio."
+   }
+  },
+  "step-shuidi": {
+   "name": "水滴信用",
+   "alias": "Shuidi",
+   "email": "",
+   "website": "https://shuidi.cn",
+   "rights_url": "https://shuidi.cn/self-service/contact",
+   "contact_source": "https://shuidi.cn/public/information",
+   "coverage": {
+    "china": "https://shuidi.cn/support/home"
+   },
+   "mode": "manual",
+   "category": "listing",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Use 处理联系方式 to request masking of your own phone number or email on a company listing.",
+    "zh-Hans": "选择“处理联系方式”，申请屏蔽企业页面上的本人电话或邮箱。",
+    "zh-Hant": "選擇「处理联系方式」，申請隱藏企業頁面上的本人電話或電郵地址。",
+    "pt": "Use «处理联系方式» para ocultar o seu número ou endereço electrónico numa ficha de empresa."
+   }
+  },
+  "step-tianyancha": {
+   "name": "天眼查",
+   "alias": "Tianyancha",
+   "email": "",
+   "website": "https://static.tianyancha.com",
+   "rights_url": "https://static.tianyancha.com/webview/rights_privacy_v3.html",
+   "contact_source": "https://static.tianyancha.com/webview/useragreement_v1.html",
+   "coverage": {
+    "china": "https://app.tianyancha.com/"
+   },
+   "mode": "manual",
+   "category": "listing",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Use product settings or support for a specific record. The source register may remain public.",
+    "zh-Hans": "在产品页面处理或联系客服。原始登记信息可能仍然公开。",
+    "zh-Hant": "透過產品頁面或客服處理。原始登記資料可能仍然公開。",
+    "pt": "Use as definições ou o apoio do serviço. O registo original pode continuar público."
+   }
+  },
+  "step-jiguang": {
+   "name": "极光",
+   "alias": "Jiguang",
+   "email": "",
+   "website": "https://www.jiguang.cn",
+   "rights_url": "https://www.jiguang.cn/disclaimer",
+   "contact_source": "https://www.jiguang.cn/disclaimer",
+   "coverage": {
+    "china": "https://www.jiguang.cn/license/privacy"
+   },
+   "mode": "manual",
+   "category": "device",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Device control asks for Android ID or IDFA. Use only the official page.",
+    "zh-Hans": "设备退出页面要求 Android ID 或 IDFA，仅在官方页面处理。",
+    "zh-Hant": "裝置退出頁面要求 Android ID 或 IDFA，僅在官方頁面處理。",
+    "pt": "Apenas na página oficial. O formulário pede o Android ID ou IDFA."
+   }
+  },
+  "step-umeng": {
+   "name": "友盟+",
+   "alias": "Umeng",
+   "email": "",
+   "website": "https://dip.umeng.com",
+   "rights_url": "https://dip.umeng.com/opt_out.html",
+   "contact_source": "https://www.umeng.com/page/policy/",
+   "coverage": {
+    "china": "https://www.umeng.com/page/policy/"
+   },
+   "mode": "manual",
+   "category": "device",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Check how to decline participation in data analysis. The app can help.",
+    "zh-Hans": "查询退出数据分析的方式，也可联系应用运营者。",
+    "zh-Hant": "查詢退出資料分析的方式，也可聯絡應用程式營運者。",
+    "pt": "Consulte o processo de recusa da análise de dados. Pode recorrer à aplicação."
+   }
+  },
+  "step-talkingdata": {
+   "name": "TalkingData",
+   "email": "",
+   "website": "https://www.talkingdata.com",
+   "rights_url": "https://www.talkingdata.com/sdkprivacy.jsp?languagetype=zh_cn",
+   "contact_source": "https://www.talkingdata.com/sdkprivacy.jsp?languagetype=zh_cn",
+   "coverage": {
+    "china": "https://www.talkingdata.com/insights.html"
+   },
+   "mode": "manual",
+   "category": "device",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Use the app developer if the device page does not use HTTPS.",
+    "zh-Hans": "退出页面没有使用 HTTPS 时，请通过应用开发者办理。",
+    "zh-Hant": "退出頁面未使用 HTTPS 時，請透過應用程式開發者辦理。",
+    "pt": "Recorra ao responsável pela aplicação se a página não usar HTTPS."
+   }
+  },
+  "step-vpon": {
+   "name": "Vpon",
+   "alias": "威朋",
+   "email": "",
+   "website": "https://www.vpon.com",
+   "rights_url": "https://www.vpon.com/zh-hant/privacy-policy/",
+   "contact_source": "https://www.vpon.com/zh-hant/privacy-policy/",
+   "coverage": {
+    "hong_kong": "https://www.vpon.com/zh-hant/data-analysis/",
+    "macao": "https://www.vpon.com/zh-hant/data-analysis/",
+    "taiwan": "https://www.vpon.com/zh-hant/data-analysis/"
+   },
+   "mode": "manual",
+   "category": "device",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Section G covers browser and device controls. Clearing cookies may reset your choice.",
+    "zh-Hans": "第 G 节介绍浏览器与设备选项。清除 Cookie 后可能需要重新操作。",
+    "zh-Hant": "第 G 節介紹瀏覽器與裝置選項。清除 Cookie 後可能須重新設定。",
+    "pt": "Consulte a secção G. Depois de apagar os cookies pode ter de repetir a escolha."
+   }
+  },
+  "step-bridgewell": {
+   "name": "Bridgewell",
+   "alias": "宇匯",
+   "email": "",
+   "website": "https://www.bridgewell.com",
+   "rights_url": "https://www.bridgewell.com/privacy/",
+   "contact_source": "https://www.bridgewell.com/privacy/",
+   "coverage": {
+    "taiwan": "https://www.bridgewell.com/bridgewell-pixnet-datacollab/"
+   },
+   "mode": "manual",
+   "category": "device",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Use the cookie control in the affected browser for personalised ads.",
+    "zh-Hans": "在使用的浏览器中操作个性化广告 Cookie 控件。",
+    "zh-Hant": "請在使用的瀏覽器中設定個人化廣告 Cookie。",
+    "pt": "No navegador em causa, consulte a opção sobre cookies de publicidade personalizada."
+   }
+  },
+  "step-baidu": {
+   "name": "百度号码",
+   "alias": "Baidu Number",
+   "email": "",
+   "website": "https://haoma.baidu.com",
+   "rights_url": "https://haoma.baidu.com/",
+   "contact_source": "https://haoma.baidu.com/privacy/index.html",
+   "coverage": {
+    "china": "https://www.nxzx.gov.cn/zxgz/sqmy/sqmysejwyh/202508/t20250806_1026527.html"
+   },
+   "mode": "manual",
+   "category": "number",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Review proof needed to correct a phone label before filing an appeal.",
+    "zh-Hans": "号码标记有误时，请先查看申诉证明要求。",
+    "zh-Hant": "號碼標記有誤時，請先查閱申訴證明要求。",
+    "pt": "Consulte a prova exigida para corrigir a identificação de um número."
+   }
+  },
+  "step-dianhua": {
+   "name": "电话邦",
+   "alias": "Dianhua",
+   "email": "",
+   "website": "https://www.dianhua.cn",
+   "rights_url": "https://www.dianhua.cn/appeal",
+   "contact_source": "https://m.dianhua.cn/disclaimer?apikey=wap",
+   "coverage": {
+    "china": "https://www.nxzx.gov.cn/zxgz/sqmy/sqmysejwyh/202508/t20250806_1026527.html"
+   },
+   "mode": "manual",
+   "category": "number",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Use 号码申诉 to dispute a wrong label on your own number.",
+    "zh-Hans": "使用“号码申诉”核查并更正本人号码的错误标记。",
+    "zh-Hant": "使用「号码申诉」核查並更正本人號碼的錯誤標記。",
+    "pt": "Use «号码申诉» para contestar uma etiqueta incorrecta associada ao seu número."
+   }
+  },
+  "step-tencent": {
+   "name": "腾讯手机管家",
+   "alias": "Tencent Mobile Manager",
+   "email": "",
+   "website": "https://yun.m.qq.com",
+   "rights_url": "https://yun.m.qq.com/",
+   "contact_source": "https://yun.m.qq.com/",
+   "coverage": {
+    "china": "https://consumer.huawei.com/cn/support/content/zh-cn00729511/"
+   },
+   "mode": "manual",
+   "category": "number",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Use 个人申请 for a mistaken label on your own number. Verify only on the official service.",
+    "zh-Hans": "选择“个人申请”，对本人号码的错误标记提出申诉。只在官方页面验证。",
+    "zh-Hant": "選擇「个人申请」，就本人號碼的錯誤標記提出申訴。只在官方頁面驗證。",
+    "pt": "Use «个人申请» para contestar uma classificação errada do seu número. Faça a verificação no serviço oficial."
+   }
+  },
+  "step-360": {
+   "name": "360手机卫士",
+   "alias": "360",
+   "email": "",
+   "website": "https://www.360.cn",
+   "rights_url": "https://www.360.cn/about/contactus.html?page=kefu",
+   "contact_source": "https://www.360.cn/about/contactus.html?page=kefu",
+   "coverage": {
+    "china": "https://consumer.huawei.com/cn/support/content/zh-cn00729511/"
+   },
+   "mode": "manual",
+   "category": "number",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Use the official support instructions for a wrong number label. Call from the affected line if required.",
+    "zh-Hans": "按官方客服说明处理本人号码的错误标记。如需电话核验，请用该号码拨打。",
+    "zh-Hant": "按官方客服說明處理本人號碼的錯誤標記。如需電話核實，請使用該號碼致電。",
+    "pt": "Siga as instruções do apoio oficial para corrigir uma classificação errada. Se necessário, telefone a partir do próprio número."
+   }
+  },
+  "step-hkjunkcall": {
+   "name": "HKJunkCall",
+   "email": "",
+   "website": "https://hkjunkcall.com",
+   "rights_url": "https://hkjunkcall.com/en/privacy",
+   "contact_source": "https://hkjunkcall.com/en/privacy",
+   "coverage": {
+    "hong_kong": "https://hkjunkcall.com/en/about-us"
+   },
+   "mode": "manual",
+   "category": "number",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Use the privacy or appeal channel for your own number. Ask for review of the specific label.",
+    "zh-Hans": "通过隐私或申诉渠道申请核查本人号码的具体标记。",
+    "zh-Hant": "透過私隱或申訴渠道申請覆核本人號碼的特定標記。",
+    "pt": "Use o canal de privacidade ou reclamação e peça a revisão da etiqueta do seu número."
+   }
+  },
+  "step-whoscall": {
+   "name": "Whoscall",
+   "email": "",
+   "website": "https://whoscall.com",
+   "rights_url": "https://whoscall.com/zh-hant/blog/articles/323-why_my_phone_number_is_on_Whoscall",
+   "contact_source": "https://whoscall.com/zh-hant/blog/articles/323-why_my_phone_number_is_on_Whoscall",
+   "coverage": {
+    "taiwan": "https://whoscall.com/zh-hant/blog/articles/1789-whoscall-live-caller-id-plus"
+   },
+   "mode": "manual",
+   "category": "number",
+   "checked": "2026-12-21",
+   "instructions": {
+    "en": "Report a personal number label in the app. Proof of control may be required. Check which details can be masked.",
+    "zh-Hans": "在应用中申请移除个人号码标记。可能需要号码归属证明，先确认哪些信息可以遮盖。",
+    "zh-Hant": "透過應用程式申請移除個人號碼標記。可能需要號碼持有人證明，請先確認可遮蓋哪些資料。",
+    "pt": "Solicite a retirada da etiqueta na aplicação. Poderá ser necessária prova de titularidade. Pergunte o que pode ocultar."
+   }
   }
  },
  "looked_at": {
@@ -3699,7 +4252,6 @@
   "Searqle (searqle.com)": "Tried 2026-12-05. Home page returned status 200 with only a page title and no readable body.",
   "SeekHD (seekhd.com)": "Read 2026-12-05. Says it ceased operations in October 2026 and is no longer available.",
   "SeeThroughNY (opengovny.com)": "Tried 2026-12-05. Status 403 on the home page.",
-  "SignalHire (signalhire.com)": "Tried 2026-12-05. Home page and privacy page returned status 403.",
   "SimpleContacts (simplecontacts.com)": "Tried 2026-12-05. Our reader got an error on the home page: domain did not resolve.",
   "SouthCarolinaPublicRecords.com": "Read 2026-12-05. Domain redirects to notedlist.com, an unrelated online-gambling spam page; no longer a records site.",
   "Spectrum Mailing Lists (spectrummailinglists.com)": "Read 2026-12-05. Direct-marketing list seller, but its own privacy statement says it does not compile, store, publish or sell consumer personal information, so the bar is not met; it does offer an opt-out form.",

@@ -252,6 +252,8 @@ def do_letters(state, limit=20, match=None, everything=False):
 
 
 def do_forms(state, limit=10, match=''):
+    if match and any(regions.exact(row, match.strip().lower()) for row in regions.manual(person.need_profile(state)['place'], match)):
+        return do_find(state, match)
     tracker.prepare_forms(state, limit, match)
     waiting = records.forms_waiting(state)
     if not waiting:
@@ -577,13 +579,29 @@ def do_update_list(args):
 def do_find(state, text):
     found = roster.find_brokers(state, text)
     shown = tracker.request_states(state)
+    # Self-service links never receive saved identity details.
+    lang = 'zh-Hans' if (state.get('profile') or {}).get('place') == 'china' else 'zh-Hant'
+
+    def guidance(b):
+        note = b['instructions']
+        return ('      ' + note['en'] + ' ' + note[lang] + '\n'
+                '      Coverage: ' + b['evidence'] + ' (checked ' + b['checked'] + ')\n'
+                '      Request: ' + b['rights_url'] + '\n'
+                + ('      Instructions: ' + b['contact_source'] + '\n' if b['rights_url'] != b['contact_source'] else ''))
+
+    def label(b):
+        return b['name'] + (' (' + b['alias'] + ')' if b.get('alias') else '')
+
     # Issue 115: each letter's reference under its company, for a reply whose subject line lost it.
-    print(''.join('  ' + broker['name'] + '  <' + (broker['email'] or 'no email, form only') + '>  ' + broker['status'] + '\n'
-                  + ('      Coverage: ' + broker['evidence'] + ' (checked ' + broker['checked'] + ')\n'
-                     '      Removal: ' + broker['rights_url'] + '\n' if broker.get('evidence') else '')
+    print(''.join('  ' + label(broker) + '  <' + (broker['email'] or 'no email, form only') + '>  ' + broker['status'] + '\n'
+                  + (guidance(broker) if broker.get('evidence') else '')
                   + ''.join('      ' + '  '.join(part for part in (r['ref'], 'sent ' + r['sent'] if r['sent'] else '', shown[r['ref']], 'their number ' + r['theirs'] if r['theirs'] else '') if part) + '\n' for r in broker['requests'])
                   for broker in found['brokers'])
           + str(found['matching']) + ' brokers match.' + (' Showing the first 50.' if found['matching'] > 50 else ''))
+    if found.get('self_service'):
+        print('\nSelf-service only. No drafts, automatic submissions or follow-ups.')
+        for row in found['self_service']:
+            print('  ' + label(row) + '\n' + guidance(row), end='')
 
 
 def do_list(state, text='', page=1, hide=False, theirs=None, html=False):

@@ -30,12 +30,29 @@ TEL_FORM = ('Opt me out of the sale and sharing of my personal information and o
 APP_ALL = 'This request covers everything: any account registered to the email address below, everything in it, and any other personal information you hold about me. I understand that this closes the account and cannot be undone. If you need me to confirm it from inside the account, tell me how.'
 
 
-def regional_body(profile, law, ref):
+def regional_body(profile, law, ref, broker=None):
     """Share only the person's name and lookup emails, never the optional location fields."""
     code = regions.PLACES[profile['place']]
     language = next(iter(optouts.REQUESTS[code]))
     local = optouts.TAIWAN_PROFILE if code == 'tw' else optouts.PROFILE[language]
     lookup = ', '.join(person.lookup_emails(profile))
+    if broker and broker.get('category') == 'listing':
+        return '\n\n'.join(filter(None, [
+            '请仅为核查本次申请使用以下邮箱：' + lookup + '。如贵方在企业名录、人员档案或销售线索中提供了我的联系方式，请停止展示和提供，并防止再次收录。'
+            '如需其他信息，请先告知核验方式。本人不要求更改企业登记、他人资料或注销账号。',
+            'If my contact details appear in a company listing, personal profile or sales lead, please suppress them and prevent re-listing. '
+            'Use the email details above only to locate my record. Leave the official register, other people’s records and my account intact.',
+            person.reply_only_note(profile), profile['name'], 'Reference ' + ref,
+        ]))
+    if broker and broker.get('category') == 'marketing':
+        request = ('请将我的个人联系方式从贵方对外提供的企业营销名单中移除。本申请仅涉及营销名单，无需更改信用、合规或登记记录。' if code == 'cn' else
+                   '請將我的個人聯絡資料從貴機構提供予客戶的商業促銷名單中移除。本要求只涉及促銷名單，毋須更改信貸、合規或登記紀錄。')
+        return '\n\n'.join(filter(None, [
+            request, lookup,
+            'Please exclude my business contact details from all lists licensed for B2B marketing. '
+            'Please confirm suppression. I am not disputing any credit, compliance or registration record.',
+            person.reply_only_note(profile), profile['name'], 'Reference ' + ref,
+        ]))
     return '\n\n'.join(filter(None, [
         *optouts.REQUESTS[code][language], optouts.filled(local[1], lookup),
         laws.request_text(law), optouts.filled(optouts.PROFILE['en'][1], lookup),
@@ -53,8 +70,11 @@ def first_letter(profile, broker, law, ref, everything=None):
     """`everything` is None for a broker, True or False for a platform (all of it, or leave the account alone), and 'tel'
     for your own phone company."""
     if profile.get('place') in regions.PLACES:
-        title, _ = optouts.template(regions.PLACES[profile['place']], kind='profile')
-        return title + ' / Privacy request [' + ref + ']', regional_body(profile, law, ref)
+        if broker.get('category') == 'listing':
+            return '申请屏蔽本人联系方式 / Privacy Request [' + ref + ']', regional_body(profile, law, ref, broker)
+        kind = 'marketing' if broker.get('category') == 'marketing' else 'profile'
+        title, _ = optouts.template(regions.PLACES[profile['place']], kind=kind)
+        return title + ' / Privacy Request [' + ref + ']', regional_body(profile, law, ref, broker)
     subject = (broker.get('request_subject') or laws.LAW_NAME[law] + ' from ' + profile['name']) + ' [' + ref + ']'
     body = '\n\n'.join([
         'To the privacy contact at ' + broker['name'] + ',',
@@ -76,7 +96,13 @@ def tel_keep(broker):
 
 
 def reminder_letter(profile, broker, law, request):
-    local = [local_reply(profile, request, 'followup')] if profile.get('place') in regions.PLACES else []
+    local = []
+    if profile.get('place') in regions.PLACES:
+        if broker.get('mode') == 'named':
+            local = ['请确认原申请的处理进度。如不能办理，请说明原因。' if profile['place'] == 'china' else
+                     '請確認原有要求的處理進度。如未能辦理，請說明原因。']
+        else:
+            local = [local_reply(profile, request, 'followup')]
     return 'Re: ' + request['subject'], '\n\n'.join([
         *local,
         'To the privacy contact at ' + broker['name'] + ',',
@@ -99,6 +125,9 @@ CCPA_OPT_OUT = 'California\'s regulations (11 CCR section 7026) do not allow a b
 
 def answer_letter(profile, broker, law, request, kind):
     parts = ['To the privacy contact at ' + broker['name'] + ',', '', 'This concerns my privacy request ' + request['ref'] + ' of ' + clock.day(request['sent_at']) + '.', '', ANSWERS[kind]]
+    if broker.get('regional') and broker.get('mode') == 'named' and kind in ('wants_id', 'refused'):
+        parts[-1] = ('Please review only the contact details and purpose specified in my original request. '
+                     'Please explain any refusal or offer a way to verify the request without sending an identity document.')
     if profile.get('place') in regions.PLACES and kind == 'wants_id':
         parts = [local_reply(profile, request, 'verify'), ''] + parts
     if law == 'ccpa' and kind in ('wants_id', 'refused'):
@@ -136,7 +165,7 @@ def final_notice(profile, broker, law, request):
 
 def form_text(profile, law, ref, key=''):
     if profile.get('place') in regions.PLACES:
-        return regional_body(profile, law, ref)
+        return regional_body(profile, law, ref, regions.reviewed(profile['place']).get(key))
     if key == 'more-serasa':
         return ('Sign in and use section 2 of the preferences page. Choose “Quero interromper” to stop '
                 'sharing and processing for targeted offers, then confirm. “Quero retomar” restarts it. '
