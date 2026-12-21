@@ -1,5 +1,7 @@
 # f*ck_data_brokers.py
 
+🌐 **[Language guides](https://github.com/gary23w/f-ck_data_brokers/wiki/Language-guides)**　[English](#use-it-without-ai) · [简体中文](https://github.com/gary23w/f-ck_data_brokers/wiki/Chinese-Simplified) · [繁體中文](https://github.com/gary23w/f-ck_data_brokers/wiki/Chinese-Traditional) · [Português](https://github.com/gary23w/f-ck_data_brokers/wiki/Portuguese) · [Español](https://github.com/gary23w/f-ck_data_brokers/wiki/Spanish) · [Français](https://github.com/gary23w/f-ck_data_brokers/wiki/French)
+
 [![Tests](https://github.com/gary23w/f-ck_data_brokers/actions/workflows/tests.yml/badge.svg)](https://github.com/gary23w/f-ck_data_brokers/actions/workflows/tests.yml)
 [![Stars](https://img.shields.io/github/stars/gary23w/f-ck_data_brokers?style=flat)](https://github.com/gary23w/f-ck_data_brokers/stargazers)
 [![Forks](https://img.shields.io/github/forks/gary23w/f-ck_data_brokers?style=flat)](https://github.com/gary23w/f-ck_data_brokers/forks)
@@ -252,6 +254,35 @@ A broker that refuses twice gets a final notice with seven days to act. After th
 - Write to a broker twice with the same request.
 - Tell you that you are deleted when all it knows is that a letter was sent.
 
+## Opt out in Chinese, English or Portuguese
+
+Use the [main branch ZIP](https://github.com/gary23w/f-ck_data_brokers/archive/refs/heads/main.zip) if your installed version does not have the `optout` command. Extract it and run the commands from that folder.
+
+**Mainland China, Hong Kong, Macao and Taiwan** each use a short list with [published evidence of local coverage](docs/regional-opt-outs.md#professional-profiles-across-regions). Choose where you live in `setup` and run `find` to see the sources. Work-contact requests start off. If you recognise a listing, choose just that provider.
+
+```
+python fuck_data_brokers.py letters --match "Lusha Systems, Inc"
+python fuck_data_brokers.py forms --match AroundDeal
+```
+
+The first command prepares a Chinese and English email for review. The second prepares a local form sheet for you to submit yourself. Neither command sends anything. Run only the one you need. If you live elsewhere, keep your actual location and choose a language separately for a blank request.
+
+[Download the offline guide and 69 templates](https://raw.githubusercontent.com/wiki/gary23w/f-ck_data_brokers/guides/regional-opt-outs.zip) · [简体中文使用指南](https://github.com/gary23w/f-ck_data_brokers/wiki/Chinese-Simplified) · [繁體中文使用指南](https://github.com/gary23w/f-ck_data_brokers/wiki/Chinese-Traditional)
+
+To contact one company yourself, print a blank request. This works without setup. It leaves your saved details, mailbox and send queue alone.
+
+```
+python fuck_data_brokers.py optout cn --kind removal
+python fuck_data_brokers.py optout hk
+python fuck_data_brokers.py optout mo --lang pt
+python fuck_data_brokers.py optout tw
+python fuck_data_brokers.py optout general --lang zh-Hans
+```
+
+Choose the law separately from the language. Use `general` if you are unsure. The first line is the subject. Replace the brackets with the least information a verified recipient needs. The default asks to stop marketing and keeps your account open.
+
+[See the language options, official forms and limits](docs/regional-opt-outs.md) · [简体中文](docs/regional-opt-outs.md#简体中文) · [繁體中文](docs/regional-opt-outs.md#繁體中文) · [Português](docs/regional-opt-outs.md#português)
+
 ## Where it works
 
 Pick where you live in setup. The tool uses that choice to select local brokers and the wording of your request. Places marked **privacy policy** let you reach those brokers with a general request while local rights and complaint routes are still being checked.
@@ -302,6 +333,8 @@ Pick where you live in setup. The tool uses that choice to select local brokers 
 | Türkiye | [Law No. 6698](https://www.kvkk.gov.tr/Icerik/6649/Personal-Data-Protection-Law), Articles 7, 11 and 13 | Personal Data Protection Board |
 | South Korea | [Personal Information Protection Act](https://elaw.klri.re.kr/eng_mobile/viewer.do?hseq=62389&key=15&type=sogan), Articles 35, 36 and 37 | KISA Privacy Call Center |
 | Singapore | [Personal Data Protection Act 2012](https://sso.agc.gov.sg/Act/PDPA2012?WholeDoc=1), sections 16 and 25 | Personal Data Protection Commission |
+| Mainland China | [Personal Information Protection Law](https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm), Articles 15, 24, 27, 44, 47 and 50 | The authority responsible for the processing under Article 65 |
+| Macao | [Law 8/2005](https://www.al.gov.mo/file/colect/col_lei-08/po/3a.htm), Articles 11 and 12 | [Personal Data Protection Bureau](https://www.dspdp.gov.mo/en/complaints.html) |
 | Hong Kong | [Personal Data (Privacy) Ordinance](https://www.pcpd.org.hk/english/resources_centre/publications/files/GN_DM_e.pdf), sections 35G and 35L | Privacy Commissioner for Personal Data |
 | Taiwan | [Personal Data Protection Act](https://law.pdpc.gov.tw/EngLawContent.aspx?id=5&lan=E), Articles 3, 11, 13 and 20 | The authority responsible for the broker's industry |
 | Philippines | Data Privacy Act of 2012, section 16(e) | National Privacy Commission |
@@ -480,6 +513,8 @@ This repository looks after itself:
 - **Every week** it checks whether the parts its jobs are built from have newer versions.
 
 ## Tests
+
+To rebuild the [offline guide](docs/regional-opt-outs.md) for the wiki, run `python docs/regional-guide/build.py PATH`. Choose a folder outside your checkout. The builder uses the shipped regional routes and the same text as `optout`. Upload `regional-opt-outs.zip` to the wiki's `guides` folder after checking the output.
 
 ```
 python -m unittest

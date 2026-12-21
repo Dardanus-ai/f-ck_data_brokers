@@ -4,10 +4,13 @@ import json
 import os
 import sys
 
-from . import VERSION, cloudmail, errors, formcheck, inbound, laws, mailsettings, pages, person, records, registry, replies, roster, storage, telecom, tracker
+from . import VERSION, cloudmail, errors, formcheck, inbound, laws, mailsettings, optouts, pages, person, records, regions, registry, replies, roster, storage, telecom, tracker
 
 
 TOOLS = [
+    ('fdb_optout', 'Show one blank opt-out for the person to review. No profile, tracking or delivery.',
+     {'region': 'cn, hk, mo, tw or general', 'lang': 'Optional zh-Hans, zh-Hant, en or pt where supported',
+      'kind': 'marketing (default), removal, profile, followup, verify, or cn only: listing, device'}, ['region']),
     ('fdb_status', 'Where things stand: who the person is, how many brokers are known, how many letters are out and what came back.', {}, []),
     ('fdb_setup', 'Save who the person is. Ask for their name, email and legal jurisdiction. Offer the optional fields; never guess any value. place is one of: ' + ', '.join(laws.PLACES) + '.',
      {'name': 'Full legal name', 'email': 'Their own email address; brokers reply here, and letters are sent from it', 'email2': 'Optional other emails brokers may also hold, separated by commas; leave out if none', 'reply_only': '"yes" only if email is a new address made just for privacy requests, which no broker can hold; email2 is then the address brokers know, and letters give only that one to find the person by. Ask the person; never guess', 'city': 'Optional city, town, village or other locality', 'alias_domain': 'Leave out. A catch-all domain of the person\'s own is set only by the person, with "setup"; it is kept as they set it', 'region': 'Optional county, state, province or other local equivalent, if applicable', 'country': 'Optional country or territory', 'place': 'Legal jurisdiction used for the request'},
@@ -65,11 +68,22 @@ def how_many(args, default):
 
 
 def call_tool(name, args):
+    if name == 'fdb_optout':
+        return run_tool(name, args)
     with storage.one_at_a_time():  # a scheduled "auto" and an AI at work never save over each other
         return run_tool(name, args)
 
 
 def run_tool(name, args):
+    if name == 'fdb_optout':
+        code = str(args.get('region', ''))
+        if code not in optouts.REQUESTS:
+            raise errors.Oops('Choose cn, hk, mo, tw or general.')
+        try:
+            subject, body = optouts.template(code, args.get('lang'), args.get('kind', 'marketing'))
+        except ValueError as exc:
+            raise errors.Oops(str(exc)) from None
+        return {'subject': subject, 'body': body}
     state = storage.load()
     reads = name == 'fdb_routine' and str(args.get('read_inbox', '')).strip().lower() in ('yes', 'true', '1')
     if (reads or name in ('fdb_send', 'fdb_check_inbox')) and mailsettings.load().get('transport') in cloudmail.PROVIDERS:
@@ -132,6 +146,8 @@ def run_tool(name, args):
         out = dict(person.set_profile(state, args.get('name', ''), args.get('email', ''), args.get('city', ''), args.get('region', ''), args.get('country', ''), args.get('place', ''), args.get('email2', ''),
                                     str(args.get('reply_only', '')).strip().lower() in ('yes', 'true', '1'), own))
         out['rewritten'] = tracker.redraft(state)  # letters not sent yet, written again with these details
+        if out['place'] in regions.PLACES:
+            out['tell_the_person'] = regions.TIP
         if out['place'] == 'california':
             out['tell_the_person'] = person.DROP_TIP
     elif name == 'fdb_write_letters':
@@ -159,7 +175,7 @@ def run_tool(name, args):
                 item['what_it_asks'] = note
             if not hold:
                 item['enter'] = {'name': profile['name'], **{'email' + str(n + 1) * bool(n): address for n, address in enumerate(person.lookup_emails(profile))},
-                                 **{key: profile[key] for key in ('city', 'region', 'country') if key in profile}, 'request_text': r['body']}
+                                 **{key: profile[key] for key in ('city', 'region', 'country') if key in profile and not regions.region(profile)}, 'request_text': r['body']}
             forms.append(item)
         out = {'forms': forms, 'page_for_the_person': pages.write_forms_page(state)}
     elif name == 'fdb_check_inbox':

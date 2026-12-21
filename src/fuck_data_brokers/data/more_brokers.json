@@ -3047,6 +3047,30 @@
    "checked": "2026-12-16"
   }
  ],
+ "regional": {
+  "ca-1052": {
+   "name": "Lusha Systems, Inc",
+   "email": "privacy@lusha.com",
+   "website": "https://www.lusha.com",
+   "rights_url": "https://www.lusha.com/privacy-center/request-removal/",
+   "evidence": "https://www.lusha.com/data/",
+   "contact_source": "https://www.lusha.com/legal/personal-information-notice/",
+   "only": ["china", "hong_kong", "macao", "taiwan"],
+   "business": true,
+   "checked": "2026-12-21"
+  },
+  "more-arounddeal": {
+   "name": "AroundDeal",
+   "email": "",
+   "website": "https://www.arounddeal.com",
+   "rights_url": "https://www.arounddeal.com/remove-profile",
+   "evidence": "https://www.arounddeal.com/blog/unlocking-sales-and-marketing-success-in-the-asia-pacific-region",
+   "contact_source": "https://www.arounddeal.com/remove-profile",
+   "only": ["china", "hong_kong", "macao", "taiwan"],
+   "business": true,
+   "checked": "2026-12-21"
+  }
+ },
  "looked_at": {
   "HEROLD Business Data GmbH": "Read 2026-11-28. A phone directory; its privacy notice says changes and deletions of entries go through the telephone provider.",
   "CRIF GmbH": "Credit reporting, which this tool does not cover.",
@@ -3529,7 +3553,6 @@
   "Anymail Finder (anymailfinder.com)": "Read 2026-12-05. A business email finder with an Opt Out link in its footer; the page behind it and a privacy address were not reached, so no removal route was read.",
   "Areacode-Lookup (areacode-lookup.com)": "Tried 2026-12-05. Connection error (timeout) on the home page.",
   "Arivify (arivify.com)": "Tried 2026-12-05. Home page returned status 403.",
-  "AroundDeal (arounddeal.com)": "Read 2026-12-05. B2B data platform; its pages talk about business data and give only a generic privacy center with no removal page or address that could be read.",
   "ArrestFacts (arrestfacts.com)": "Read 2026-12-05. The domain forwards to NKReeGer.com, which is already on this list.",
   "AudiencePoint Inc. (audiencepoint.com)": "Tried 2026-12-05. Home page returned status 403 to our reader.",
   "azerch.com": "Tried 2026-12-05. Site did not resolve (DNS lookup failed).",

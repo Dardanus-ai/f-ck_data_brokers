@@ -4,7 +4,7 @@ import html
 import json
 import urllib.parse
 
-from . import formcheck, person, records, storage
+from . import formcheck, person, records, regions, storage
 
 
 def refresh_pages(state):
@@ -160,9 +160,9 @@ def write_forms_page(state):
                      + ('<p><b>What it asks:</b> ' + e(note) + '</p>' if note else '') + ('<p><b>It needs:</b> ' + e(needs) + '.</p>' if needs else '') +
                      '<p>Paste as needed: <button data-copy="' + e(profile['name']) + '">Copy name</button> '
                      + ''.join('<button data-copy="' + e(address) + '">Copy ' + 'other ' * bool(n) + 'email</button> ' for n, address in enumerate(person.lookup_emails(profile)))
-                     + location_buttons + ('<button data-copy="' + e(phone) + '">Copy phone</button> ' if phone else '') + '<button data-copy="' + e(request['body']) + '">Copy request text</button></p>'
+                     + ('' if broker.get('regional') else location_buttons) + ('<button data-copy="' + e(phone) + '">Copy phone</button> ' if phone else '') + '<button data-copy="' + e(request['body']) + '">Copy request text</button></p>'
                      '<pre>' + e(request['body']) + '</pre></section>')
-    return write_page('forms.html', 'Forms to fill in', ('broker that hides' if len(cards) == 1 else 'brokers that hide') + ' behind a form', FILL_HELP % e(fill_link(state)) * bool(cards) + 'First confirm the page takes privacy requests. Avoid signup and trial forms. Check each step before entering personal details. '
+    return write_page('forms.html', 'Forms to fill in', ('broker that hides' if len(cards) == 1 else 'brokers that hide') + ' behind a form', (FILL_HELP % e(fill_link(state)) if cards and not regions.region(profile) else '') + 'First confirm the page takes privacy requests. Avoid signup and trial forms. Check each step before entering personal details. '
                       'Choose "delete" and "do not sell or share" where offered. Give them only what is on this page. If you proceed, do their CAPTCHA and submit the request yourself. '
                       'If a form demands a photo of your ID, close the tab '
                       'and run <code>noid</code> with that reference: the request carries on without the form. '

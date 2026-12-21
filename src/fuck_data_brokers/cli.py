@@ -9,6 +9,10 @@ from . import commands, errors, mcp_server, menu, prompts, registry, replies, ro
 
 # Every command: its name, what it does, and what it takes.
 COMMANDS = [
+    ('optout', 'print a blank opt-out to copy and edit, without a profile or any sending', [
+        ('region', dict(choices=['cn', 'hk', 'mo', 'tw', 'general'], help='mainland China, Hong Kong, Macao, Taiwan, or general if unsure which law applies')),
+        ('--lang', dict(choices=['zh-Hans', 'zh-Hant', 'en', 'pt'], help='defaults to Simplified Chinese for cn, Traditional Chinese for hk/mo/tw, English for general. Portuguese for mo/general')),
+        ('--kind', dict(choices=['marketing', 'removal', 'profile', 'followup', 'verify', 'listing', 'device'], default='marketing', help='marketing by default. Use removal for deletion or profile for a work contact listing. Listing and device are for cn only'))]),
     ('setup', 'tell it who you are or configure mail', [
         ('--mail', dict(choices=['smtp', 'bridge', 'graph', 'gmail', 'clear'], help='configure SMTP and IMAP, Proton Mail Bridge or OAuth, or clear saved settings')),
         ('--simplelogin', dict(metavar='auto|ID|off', help='send through a new SimpleLogin alias per broker, a specific alias ID, or switch off')),
@@ -45,7 +49,9 @@ COMMANDS = [
 
 
 # What `COMMAND --help` adds below the options. Issue 174: a mail rule can file replies away from INBOX.
-EPILOGS = {'inbox': 'Over IMAP it reads INBOX and the folder your server marks as junk (spam). To read other folders instead, set FDB_IMAP_FOLDERS to their names, comma separated, '
+EPILOGS = {'optout': 'Replace the brackets in your own copy. Contact only a verified recipient. For a professional profile, see '
+                     'https://www.arounddeal.com/remove-profile or https://www.lusha.com/privacy-center/request-removal/ . Review the verification requirements before sharing details.',
+           'inbox': 'Over IMAP it reads INBOX and the folder your server marks as junk (spam). To read other folders instead, set FDB_IMAP_FOLDERS to their names, comma separated, '
                     'for example INBOX,Brokers. A name your mailbox does not have is reported. Microsoft Graph and Gmail sign-in read the Inbox only.'}
 
 
@@ -66,6 +72,20 @@ def run_cli(argv=None):
         for flag, options in takes:
             command.add_argument(flag, **options)
     args = parser.parse_args(argv)
+    if args.command == 'optout':
+        from . import optouts
+        try:
+            subject, body = optouts.template(args.region, args.lang, args.kind)
+        except ValueError as problem:
+            parser.error(str(problem))
+        # A Windows pipe can use a legacy code page. Keep redirected copies in
+        # UTF-8 without changing the encoding of the user's console or later runs.
+        message = subject + '\n\n' + body + '\n'
+        if hasattr(sys.stdout, 'buffer') and not sys.stdout.isatty():
+            sys.stdout.buffer.write(message.encode('utf-8'))
+        else:
+            sys.stdout.write(message)
+        return 0
     for stream in (sys.stdout, sys.stderr):  # a console that cannot print a broker's fancy apostrophe must not crash the tool
         reconfigure = getattr(stream, 'reconfigure', None)
         if reconfigure is None:  # redirected streams such as StringIO

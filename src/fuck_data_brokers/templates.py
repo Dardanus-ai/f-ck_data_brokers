@@ -1,6 +1,6 @@
 """The letters: first requests, reminders, answers to excuses and the final notice."""
 
-from . import clock, errors, laws, person
+from . import clock, errors, laws, optouts, person, regions
 
 
 def details(profile):
@@ -30,9 +30,31 @@ TEL_FORM = ('Opt me out of the sale and sharing of my personal information and o
 APP_ALL = 'This request covers everything: any account registered to the email address below, everything in it, and any other personal information you hold about me. I understand that this closes the account and cannot be undone. If you need me to confirm it from inside the account, tell me how.'
 
 
+def regional_body(profile, law, ref):
+    """Share only the person's name and lookup emails, never the optional location fields."""
+    code = regions.PLACES[profile['place']]
+    language = next(iter(optouts.REQUESTS[code]))
+    local = optouts.TAIWAN_PROFILE if code == 'tw' else optouts.PROFILE[language]
+    lookup = ', '.join(person.lookup_emails(profile))
+    return '\n\n'.join(filter(None, [
+        *optouts.REQUESTS[code][language], optouts.filled(local[1], lookup),
+        laws.request_text(law), optouts.filled(optouts.PROFILE['en'][1], lookup),
+        person.reply_only_note(profile), profile['name'], 'Reference ' + ref,
+    ]))
+
+
+def local_reply(profile, request, kind):
+    code = regions.PLACES[profile['place']]
+    _, body = optouts.template(code, kind=kind)
+    return optouts.filled(body, clock.day(request['sent_at']) + ' (' + request['ref'] + ')')
+
+
 def first_letter(profile, broker, law, ref, everything=None):
     """`everything` is None for a broker, True or False for a platform (all of it, or leave the account alone), and 'tel'
     for your own phone company."""
+    if profile.get('place') in regions.PLACES:
+        title, _ = optouts.template(regions.PLACES[profile['place']], kind='profile')
+        return title + ' / Privacy request [' + ref + ']', regional_body(profile, law, ref)
     subject = (broker.get('request_subject') or laws.LAW_NAME[law] + ' from ' + profile['name']) + ' [' + ref + ']'
     body = '\n\n'.join([
         'To the privacy contact at ' + broker['name'] + ',',
@@ -54,7 +76,9 @@ def tel_keep(broker):
 
 
 def reminder_letter(profile, broker, law, request):
+    local = [local_reply(profile, request, 'followup')] if profile.get('place') in regions.PLACES else []
     return 'Re: ' + request['subject'], '\n\n'.join([
+        *local,
         'To the privacy contact at ' + broker['name'] + ',',
         'I sent you a privacy request on ' + clock.day(request['sent_at']) + ' (reference ' + request['ref'] + '). That was ' + str(max(1, (clock.now() - request['sent_at']) // clock.DAY)) + ' days ago' + (' and I have no answer.' if request['state'] == 'sent' else ', and you have not confirmed that it was carried out.'),
         'Please act on it now and confirm the action taken and the date, or state the specific reason any part is declined. If you hold no record matching the details in that request, a reply saying so settles it.',
@@ -75,6 +99,8 @@ CCPA_OPT_OUT = 'California\'s regulations (11 CCR section 7026) do not allow a b
 
 def answer_letter(profile, broker, law, request, kind):
     parts = ['To the privacy contact at ' + broker['name'] + ',', '', 'This concerns my privacy request ' + request['ref'] + ' of ' + clock.day(request['sent_at']) + '.', '', ANSWERS[kind]]
+    if profile.get('place') in regions.PLACES and kind == 'wants_id':
+        parts = [local_reply(profile, request, 'verify'), ''] + parts
     if law == 'ccpa' and kind in ('wants_id', 'refused'):
         parts += ['', CCPA_OPT_OUT]
     return 'Re: ' + request['subject'], '\n'.join(parts + ['', profile['name']])
@@ -109,6 +135,8 @@ def final_notice(profile, broker, law, request):
 
 
 def form_text(profile, law, ref, key=''):
+    if profile.get('place') in regions.PLACES:
+        return regional_body(profile, law, ref)
     if key == 'more-serasa':
         return ('Sign in and use section 2 of the preferences page. Choose “Quero interromper” to stop '
                 'sharing and processing for targeted offers, then confirm. “Quero retomar” restarts it. '
