@@ -57,11 +57,11 @@ class RegionalBatchTests(FdbCase):
         self.assertIn('企查查', out)
         self.assertNotIn('Whoscall', out)
         self.run_cli('tw', '')
-        self.run_cli('US', code=1)
+        self.run_cli('Atlantis', code=1)
         self.assertFalse(storage.load()['profile'])
         self.assertFalse((storage.home() / 'outbox').exists())
         self.select('california')
-        self.run_cli(code=1)
+        self.run_cli(args=('optout-all', '--preview'))
         self.select('hk')
         self.state['profile']['country'] = '台湾'
         storage.save(self.state)

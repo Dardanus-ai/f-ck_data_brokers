@@ -29,7 +29,7 @@ def menu():
         for number in range(start, end):
             print('  ' + str(number + 1) + '. ' + MENU[number][1])
         if page == 0:
-            print('  A. Opt out of all eligible brokers in my region (CN, HK, MO, TW)')
+            print('  A. Opt out of all eligible brokers in my region')
         navigation = 'B. Back   ' * (page > 0) + 'F. Forward   ' * (page < len(pages) - 1)
         print('  ' + navigation + '0. Quit (Ctrl+Q)')
         try:

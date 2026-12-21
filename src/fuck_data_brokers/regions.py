@@ -165,6 +165,12 @@ def visible(state, key):
     broker = state['brokers'].get(key, {})
     if place:
         return consistent(profile) and matches(place, key, broker)
+    if broker.get('batch_only'):
+        from . import coverage
+        try:
+            return key in coverage.reviewed(coverage.market(profile))
+        except errors.Oops:
+            return False
     return not key.startswith('step-') and not broker.get('regional')
 
 
@@ -172,6 +178,11 @@ def allowed(state, request):
     """Previous drafts and pending replies cannot cross into or out of a regional campaign."""
     place = region(state.get('profile'))
     key = request['broker']
+    if request.get('regional_batch') and not request.get('sent_at') and key in state.get('skip', ()):
+        return False
+    if request.get('batch_market') or (request.get('regional_batch') and not request.get('regional_place')):
+        from . import coverage
+        return not place and coverage.allowed(state['profile'], key, state['brokers'].get(key, {}), request)
     if request.get('regional_place', '') != place or not visible(state, key):
         return False
     if key.startswith('step-') or 'regional_target' in request or request.get('regional_batch'):

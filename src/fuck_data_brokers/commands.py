@@ -10,7 +10,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-from . import VERSION, addresses, batch, cloudmail, errors, formcheck, inbound, laws, mailsettings, outbound, pages, person, prompts, records, regions, registry, replies, roster, storage, telecom, tracker
+from . import VERSION, addresses, batch, cloudmail, coverage, errors, formcheck, inbound, laws, mailsettings, outbound, pages, person, prompts, records, regions, registry, replies, roster, storage, telecom, tracker
 
 
 def pick_place(default):
@@ -116,6 +116,8 @@ def do_setup(state, mail=None, remember=False):
     rewritten = tracker.redraft(state)
     if saved['place'] in regions.PLACES:
         print('\n' + regions.TIP)
+    else:
+        print('Use "optout-all --preview" to see brokers with evidence for your location and "optout-all" to review them together.')
     if rewritten:
         print(str(len(rewritten)) + ' letter' + 's' * (len(rewritten) != 1) + ' not sent yet now carry these details.')
     if old['place'] == 'california':
@@ -330,22 +332,34 @@ def deliver(state, limit, allow_new, *, first_refs=None):
     return tracker.send_all(state, limit, password, first_letters=allow_new, **scope)
 
 
-def review_all(review):
-    print('\n' + laws.PLACES[review['place']][0] + ' - one-time regional opt-out')
+def review_all(review, preview=False):
+    title = laws.PLACES[review['place']][0]
+    if review['place'] not in regions.PLACES:
+        market = coverage.label(review['market'])
+        if market != title:
+            title += ' / ' + market
+    print('\n' + title + ' - one-time regional opt-out')
+    print('Coverage describes the market, not a match to your record. Use --preview to see sources.')
     print('First emails, including work contacts (' + str(len(review['letters'])) + ')')
     for item in review['letters']:
         note = ' (needs your own number)' if item['number_required'] else ' (saved draft)' if item['ref'] else ''
         if item['includes_number']:
             note = ' (saved draft with your number)'
         print('  ' + item['name'] + ' <' + item['to'] + '>' + note)
+        if preview:
+            print('    ' + item['proof'] + '  ' + item['evidence'])
     print('Forms you submit yourself (' + str(len(review['forms'])) + ')')
     for item in review['forms']:
         print('  ' + item['name'] + (' (already waiting)' if item['ref'] else ''))
+        if preview:
+            print('    ' + item['proof'] + '  ' + item['evidence'])
     for key, label in [('controls', 'Browser or phone steps you complete yourself'),
                        ('skipped', 'Skipped by you'), ('unchanged', 'Already handled or unavailable')]:
         if review[key]:
             names = [row['name'] for row in review[key]] if key == 'controls' else review[key]
             print(label + ': ' + ', '.join(names))
+    if len(review['letters']) > 100:
+        print('Large batch. Your mailbox may have a daily limit. You can resume with "optout-all".')
     if review['letters']:
         print(tracker.LETTERS_WARNING + ' To exclude a broker, cancel and run "skip NAME" after setup.')
 
@@ -353,19 +367,44 @@ def review_all(review):
 def do_optout_all(state, preview=False):
     fresh = not state.get('profile')
     if fresh:
-        place = regions.alias(prompts.ask('Where do you live? ' + batch.LOCATIONS))
-        if not place:
-            raise errors.Oops('Choose your own location from ' + batch.LOCATIONS + '.')
-        state['profile'] = {'place': place}
+        residence = prompts.ask('Where do you live? Enter your country, US state, Quebec or setup location (list for options)')
+        if residence.lower() == 'list':
+            residence = pick_place('')
+        if coverage.plain(residence) in ('us', 'usa', 'unitedstates', 'unitedstatesofamerica'):
+            state_code = coverage.state_code(prompts.ask('Which US state or DC?'))
+            if not state_code:
+                raise errors.Oops(coverage.CHECK)
+            residence = 'US-' + state_code
+        elif coverage.plain(residence) in ('ca', 'can', 'canada'):
+            quebec = prompts.ask('Do you live in Quebec? (y/n)').lower()
+            if quebec not in ('yes', 'y', 'no', 'n'):
+                raise errors.Oops(coverage.CHECK)
+            residence = 'quebec' if quebec.startswith('y') else 'canada_other'
+        state['profile'] = coverage.choice(residence)
+    profile = state['profile']
+    place = profile['place']
+    if place in ('eu', 'other') and not (profile.get('country') or profile.get('batch_country')):
+        country = prompts.ask('Country for local coverage' + (' (Enter for EEA-wide lists only)' if place == 'eu' else ''))
+        if country:
+            code = coverage.country_names().get(coverage.plain(country))
+            if not code:
+                raise errors.Oops(coverage.CHECK)
+            profile['batch_country'] = code
+    if place == 'us_other' and not (profile.get('region') or profile.get('batch_state')):
+        state_name = prompts.ask('US state for local directories (Enter for nationwide lists only)')
+        if state_name:
+            if not coverage.state_code(state_name):
+                raise errors.Oops(coverage.CHECK)
+            profile['batch_state'] = coverage.state_code(state_name)
     review = batch.plan(state)
-    review_all(review)
+    review_all(review, preview)
     if preview:
         print('Preview only. Nothing saved or sent.')
         return
     if not review['letters'] and not any(not item['ref'] for item in review['forms']):
         print('No new requests or unsent first letters.')
         if not fresh:
-            print('Remaining steps: ' + pages.write_forms_page(state))
+            print('Remaining steps: ' + pages.write_forms_page(state, place not in regions.PLACES))
         return
     if review['letters']:
         answer = prompts.ask('S to send these emails and prepare forms, D for drafts and forms only, Enter to cancel').lower()
@@ -379,6 +418,7 @@ def do_optout_all(state, preview=False):
         return
     if fresh:
         person.set_profile(state, prompts.ask('Full name'), prompts.ask('Email address'), '', '', '', place)
+        state['profile'].update(profile)
     number = ''
     for item in review['letters']:
         if item['number_required']:
@@ -393,7 +433,7 @@ def do_optout_all(state, preview=False):
     result = batch.prepare(state, review, number)
     if result['deferred']:
         print('Left out for now: ' + ', '.join(result['deferred']))
-    print('Open for forms and browser or phone steps: ' + result['forms_page'])
+    print('Open for the remaining steps: ' + result['forms_page'])
     print('Submit each form yourself, then run "sent REF" for that form. No site was opened.')
     refs = result['first_refs']
     if not refs:

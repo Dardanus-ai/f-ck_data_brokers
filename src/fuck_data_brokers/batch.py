@@ -1,23 +1,33 @@
 """One-time first requests for exactly the reviewed destinations in one region."""
 
-from . import errors, pages, person, records, regions, roster, storage, tracker
+from . import addresses, coverage, errors, pages, person, records, regions, roster, storage, tracker
 
 
-LOCATIONS = 'CN (mainland China), HK (Hong Kong), MO (Macao) or TW (Taiwan)'
+def load_rows(state, profile):
+    """Install only shipped, eligible records. Do not retarget outstanding mail on a list change."""
+    place = profile['place']
+    if regions.region(profile):
+        if not regions.consistent(profile):
+            raise errors.Oops(regions.CHECK)
+        roster.load_regional(state)
+        return regions.PLACES[place], regions.reviewed(place)
+    code = coverage.market(profile)
+    rows = coverage.reviewed(code)
+    for key, row in rows.items():
+        current = state['brokers'].get(key)
+        if not current or current.get('regional'):
+            state['brokers'][key] = dict(row)
+    return code, rows
 
 
 def plan(state):
     """No writes, network calls or personal details in the preview."""
     profile = person.need_profile(state)
-    if not regions.consistent(profile):
-        raise errors.Oops(regions.CHECK if regions.region(profile) else
-                          'Opt out of all is available only for ' + LOCATIONS + '. Keep your real location in setup.')
     place = profile['place']
-    roster.load_regional(state)
-    rows = regions.reviewed(place)
+    code, rows = load_rows(state, profile)
     if not rows:
         raise errors.Oops(regions.BLOCKED)
-    result = dict(place=place, letters=[], forms=[], controls=[], skipped=[], unchanged=[])
+    result = dict(place=place, market=code, letters=[], forms=[], controls=[], skipped=[], unchanged=[])
     asked = {forms: tracker.asked_keys(state, forms) for forms in (False, True)}
     pending = {r['broker']: r['ref'] for r in records.forms_waiting(state)}
     drafts = {}
@@ -28,25 +38,30 @@ def plan(state):
 
     for key, row in sorted(rows.items(), key=lambda pair: pair[1]['name'].casefold()):
         name = row['name']
+        broker = state['brokers'].get(key, {})
+        details = dict(key=key, name=name, evidence=row['evidence'], proof=row.get('proof', code))
         if key in state.get('skip', ()):
             result['skipped'].append(name)
-        elif row['mode'] == 'manual':
+        elif row.get('mode') == 'manual':
             result['controls'].append(dict(name=name, url=row['rights_url'], kind=row['category']))
+        elif (broker.get('unseen') or broker.get('same_as') or broker.get('left_out')
+              or any(broker.get(k) != row.get(k) for k in ('name', 'email', 'rights_url', 'website'))
+              or not coverage.covers(profile, key, row)):
+            result['unchanged'].append(name)
         elif key in pending:
-            result['forms'].append(dict(key=key, name=name, ref=pending[key]))
+            result['forms'].append(dict(details, ref=pending[key]))
         else:
-            broker = state['brokers'][key]
             form = not row['email']
             ref = drafts.get(key)
-            if ((key in asked[form] and not ref) or broker.get('unseen')
-                    or not tracker.eligible_first(state, key, broker, name.lower(), form)):
+            if ((key in asked[form] and not ref)
+                    or not tracker.eligible_first(state, key, broker, name.lower(), form, batch=True)):
                 result['unchanged'].append(name)
             elif form:
-                result['forms'].append(dict(key=key, name=name, ref=None))
+                result['forms'].append(dict(details, ref=None))
             else:
-                result['letters'].append(dict(key=key, name=name, ref=ref, to=row['email'],
-                                              number_required=not ref and regions.number_email(row),
-                                              includes_number=bool(ref) and regions.number_email(row)))
+                result['letters'].append(dict(details, ref=ref, to=row['email'],
+                                              number_required=not ref and bool(regions.number_email(row)),
+                                              includes_number=bool(ref and regions.number_email(row))))
     return result
 
 
@@ -67,15 +82,18 @@ def prepare(state, review, number=''):
             continue
         if not ref:
             made = tracker.prepare(state, 1, match=item['name'], forms='to' not in item, keys={key},
-                                   my_number=number if item.get('number_required') else None)
+                                   my_number=number if item.get('number_required') else None, batch=True)
             if not made:
                 raise errors.Oops('This request is no longer eligible. Review the list again.')
             ref = made[0]['ref']
-            made[0]['regional_batch'] = True
+        request, broker = state['requests'][ref], state['brokers'][key]
+        request.update(regional_batch=True, regional_target=broker['email'] or addresses.form_url(broker))
+        if place not in regions.PLACES:
+            request.update(batch_market=review['market'], batch_place=place)
+        regions.require(state, request)
         if 'to' in item:
-            # Keep these first letters out of unattended runs, including after a failed send.
-            state['requests'][ref].update(regional_batch=True, regional_target=item['to'])
             refs.append(ref)
     storage.save(state)
-    return dict(first_refs=refs, deferred=deferred, forms_page=pages.write_forms_page(state),
-                send_page=pages.write_send_page(state) if refs else None)
+    separate = place not in regions.PLACES
+    return dict(first_refs=refs, deferred=deferred, forms_page=pages.write_forms_page(state, separate),
+                send_page=pages.write_send_page(state, separate) if refs else None)

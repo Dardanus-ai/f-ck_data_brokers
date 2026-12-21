@@ -12,7 +12,7 @@ TOOLS = [
     ('fdb_optout', 'Show one blank opt-out for the person to review. No profile, tracking or delivery.',
      {'region': 'cn, hk, mo, tw or general', 'lang': 'Optional zh-Hans, zh-Hant, en or pt where supported',
       'kind': 'marketing (default), removal, profile, followup, verify, or cn only: listing, device'}, ['region']),
-    ('fdb_optout_all', 'Preview all eligible regional requests (CN, HK, MO, TW). Show the person the recipients and warning. '
+    ('fdb_optout_all', 'Preview all eligible requests for the saved region, with coverage sources. Show the person the recipients and warning. '
      'Only after their explicit choice, use the returned review code to draft or send those first letters together. '
      'The person completes forms, verification and local controls themselves.',
      {'action': 'preview (default), draft or send', 'approved': 'Review code for the exact group the person approved',

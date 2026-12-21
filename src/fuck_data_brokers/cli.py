@@ -22,7 +22,7 @@ COMMANDS = [
     ('apps', 'social media, shops and big tech (app-*): view their pages, or turn app-* emails off/on', [('text', dict(nargs='?', default='', help='part of a platform name, or "off" / "on" to toggle avoiding new app-* letters and forms')), ('--off', dict(action='store_true', help='avoid all app-* platforms: never draft new letters or forms for any app-* entry')), ('--on', dict(action='store_true', help='allow app-* platforms when named with --match'))]),
     ('telecom', 'your phone company in the US or Canada: stop it selling, sharing and marketing with your data', [('text', dict(nargs='?', default='', help='your carrier or brand, such as Bell or Visible; leave out to see them all')),
                                                                                                   ('--phone', dict(default=None, help='the phone number you have with it')), ('--drop', dict(action='store_true', help='it is not yours: write nothing new to it'))]),
-    ('optout-all', 'review all eligible brokers in CN, HK, MO or TW and send or save together', [
+    ('optout-all', 'review brokers with documented coverage where you live and send or save together', [
         ('--preview', dict(action='store_true', help='show destinations and remaining steps without saving or sending'))]),
     ('control', 'open a reviewed browser control or call instructions for your location', [('name', {})]),
     ('find', 'look through the broker list by name', [('text', dict(nargs='?', default=''))]),

@@ -28,15 +28,20 @@ def asked_keys(state, forms):
     return asked | ({state['brokers'][k].get('same_as') for k in asked if k in state['brokers']} - {None})
 
 
-def eligible_first(state, key, broker, want, forms):
+def eligible_first(state, key, broker, want, forms, batch=False):
     """Apply the same location, channel and opt-in checks to previews and actual drafts."""
     route = (not broker.get('email') and addresses.form_url(broker)) if forms else broker.get('email')
+    if batch:
+        from . import coverage
+        covered = coverage.covers(state['profile'], key, broker)
+    else:
+        covered = laws.covers(state['profile']['place'], broker, key)
     return (route and not broker.get('same_as') and not broker.get('left_out') and regions.contains(broker, want)
             and app_ok(state, key, want) and telecom.tel_ok(state, key)
-            and laws.covers(state['profile']['place'], broker, key) and business_ok(state, broker, want, key))
+            and covered and business_ok(state, broker, want, key))
 
 
-def prepare(state, limit=20, match='', forms=False, everything=False, confirm=None, keys=None, my_number=None):
+def prepare(state, limit=20, match='', forms=False, everything=False, confirm=None, keys=None, my_number=None, batch=False):
     """Write first letters for brokers that have an email address and no request yet. `match` keeps it to
     brokers whose name contains that text. With `forms`, it is the brokers with no email address instead.
     `confirm` is asked once, before the first letter is written, and returns whether to go ahead. `keys` keeps it to those entries."""
@@ -52,12 +57,13 @@ def prepare(state, limit=20, match='', forms=False, everything=False, confirm=No
         keys = targets if keys is None else targets.intersection(keys)
     asked = asked_keys(state, forms)
     skipped, want, made = set(state.get('skip', [])), str(match or '').strip().lower(), []
-    for key, broker in sorted(state['brokers'].items(), key=lambda item: item[1]['name'].lower()):
+    selected = state['brokers'].items() if keys is None else ((k, state['brokers'][k]) for k in keys if k in state['brokers'])
+    for key, broker in sorted(selected, key=lambda item: item[1]['name'].lower()):
         if len(made) >= limit:
             break
-        if key in asked or key in skipped or (keys is not None and key not in keys):
+        if key in asked or key in skipped or (broker.get('batch_only') and not batch):
             continue
-        if not eligible_first(state, key, broker, want, forms):
+        if not eligible_first(state, key, broker, want, forms, batch):
             continue
         if regions.number_email(broker) and my_number is None:
             raise errors.Oops('This service needs your own number. Add --my-number to enter it privately for this request.')
@@ -133,7 +139,7 @@ def redraft(state):
         if roster.apps_avoided(state) and roster.is_app(request['broker']):
             del state['requests'][ref]
             continue
-        if not regions.allowed(state, request) or not laws.covers(profile['place'], broker, request['broker']):
+        if not regions.allowed(state, request) or (not request.get('batch_market') and not laws.covers(profile['place'], broker, request['broker'])):
             if not request['sent_at']:  # never reached them: thrown away, as forget() does. One that went out keeps its record.
                 del state['requests'][ref]
             continue
