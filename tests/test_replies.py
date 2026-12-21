@@ -440,6 +440,19 @@ class ReplyTests(FdbCase):
         self.assertEqual(replies.classify(option + ' Click this link to verify your request.'), 'click_link')
         self.assertEqual(replies.classify(request + 'You may also use this link to confirm your request.'), 'click_link')
 
+    def test_a_broker_that_explained_its_request_gets_an_alternative(self):
+        request = self.sent_request()
+        for text in ('We require a full mailing address. Since our service involves direct mail marketing, we need the '
+                     'mailing address associated with any correspondence to appropriately suppress future communication.',
+                     'We were not able to find any data associated with the email address you provided. If you wish, we can '
+                     'conduct an additional review. However, we will need your mobile phone number.'):
+            result = replies.read_reply(self.state, request['ref'], text)
+            self.assertEqual(result['kind'], 'wants_details')
+            self.assertIn('a way to proceed without it', result['answer']['body'])
+            self.assertIn('no matching record', result['answer']['body'])
+            self.assertNotIn('which single further detail', result['answer']['body'])
+            self.assertEqual(request['state'], 'answered')
+
     def test_a_pointer_to_a_page_stops_where_a_demand_or_a_receipt_starts(self):
         # A receipt that names a form or a portal is still a receipt, and a demand that also points to a page still asks.
         for text, kind in {
