@@ -337,6 +337,23 @@ Pick where you live in setup. The tool uses that choice to select local brokers 
 
 **In California?** Use the state's own free service too: [DROP](https://privacy.ca.gov/drop/). One request there reaches every broker registered in California, and they have to check it again at least every 45 days. This tool still covers brokers registered elsewhere, and it reads and answers what brokers write back.
 
+### Türkiye (KVKK)
+
+The tool supports requests from people in Türkiye under [Law No. 6698 on the Protection of Personal Data (KVKK)](https://www.kvkk.gov.tr/Icerik/6649/Personal-Data-Protection-Law).
+
+When you select **Türkiye** during setup, the tool:
+
+- Drafts a deletion or destruction request in **Turkish and English**, relying on Article 11(1)(e) and Article 7.
+- Also asks whether the broker processes your data and which third parties it has shared it with, under Article 11.
+- Cites Article 13: the data controller must respond as soon as possible and within **30 days at the latest**.
+- Identifies the **Personal Data Protection Board (Kişisel Verileri Koruma Kurulu)** as the complaint authority and explains the Article 14 route.
+
+**Important deadlines:** You must apply to the data controller first. If the answer is inadequate or negative, a complaint must be filed with the Board within **30 days of learning the answer**. If there is no answer, the complaint window is **60 days from the original application**. Do not wait for the tool's ordinary follow-up reminders before filing.
+
+The tool prepares the request and explains the complaint route; it does not submit a complaint on your behalf. Review the generated letter and follow the Authority's current filing instructions. A request or complaint does not guarantee deletion.
+
+Official sources: [KVKK Law No. 6698](https://www.kvkk.gov.tr/Icerik/6649/Personal-Data-Protection-Law) · [Personal Data Protection Authority](https://www.kvkk.gov.tr/)
+
 ## Questions people ask
 
 ### Can I use Hide My Email for broker replies?
