@@ -341,6 +341,10 @@ Pick where you live in setup. The tool uses that choice to select local brokers 
 
 **In California?** Use the state's own free service too: [DROP](https://privacy.ca.gov/drop/). One request there reaches every broker registered in California, and they have to check it again at least every 45 days. This tool still covers brokers registered elsewhere, and it reads and answers what brokers write back.
 
+**In Türkiye?** Choose Türkiye in setup. The letter asks the broker to erase or destroy your data under Articles 7 and 11 of [Law No. 6698 (KVKK)](https://www.kvkk.gov.tr/Icerik/6649/Personal-Data-Protection-Law). It also asks whether the broker processes your data and which third parties received it. The request is in Turkish and English.
+
+Apply to the data controller first and keep proof of delivery. Under Article 13, the controller has at most **30 days** to respond. If it refuses or gives an inadequate answer within that time, [Article 14](https://www.kvkk.gov.tr/Icerik/6616/Right-to-Lodge-a-Complaint-with-the-Board-) gives you **30 days from learning of the answer** to complain to the Personal Data Protection Board. If the controller has not answered within 30 days, you can complain as soon as that period ends. In all cases you must file **no later than 60 days from the original application**. [A late reply does not restart the clock](https://www.kvkk.gov.tr/Icerik/5358/Kamuoyu-Duyurusu). The tool explains where to file. You must file the complaint yourself, so do not wait for reminders.
+
 ## Questions people ask
 
 ### Can I use Hide My Email for broker replies?
