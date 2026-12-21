@@ -267,13 +267,13 @@ def find_brokers(state, text='', limit=50):
         return app_status if is_app(key) else TEL_STATUS if key.startswith('tel-') else later if broker.get('business') else 'not asked yet'
 
     found = [{'name': b['name'], 'email': b.get('email', ''), 'website': b.get('website', ''), 'from': b.get('source', ''),
-              **({k: b[k] for k in ('rights_url', 'evidence', 'contact_source', 'checked', 'mode', 'instructions', 'alias') if k in b} if b.get('regional') else {}),
+              **({k: b[k] for k in ('rights_url', 'evidence', 'contact_source', 'checked', 'mode', 'category', 'instructions', 'alias') if k in b} if b.get('regional') else {}),
               'status': 'skipped by you' if key in skipped else asked.get(key, unasked(key, b)), 'requests': letters.get(key, [])}
              for key, b in sorted(regions.available(state).items(), key=lambda item: item[1]['name'].lower()) if regions.contains(b, want)]
     result = {'matching': len(found), 'brokers': found[:limit]}
     place = (state.get('profile') or {}).get('place')
     if place in regions.PLACES:
-        result['self_service'] = regions.manual(place, want)[:limit]
+        result['self_service'] = regions.manual(place, want)[:limit] if regions.consistent(state['profile']) else []
     return result
 
 

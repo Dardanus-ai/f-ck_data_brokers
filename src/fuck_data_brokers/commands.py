@@ -184,7 +184,23 @@ def forms_hint(state):
         print('Forms waiting for you: ' + str(count) + '. Run "forms --limit 0" to see them. After submitting each one, run "sent REF" with its reference.')
 
 
-def do_letters(state, limit=20, match=None, everything=False):
+def do_control(state, name):
+    """Open a fixed, reviewed destination only after an exact interactive choice."""
+    import webbrowser
+    profile = person.need_profile(state)
+    choice = str(name or '').strip().lower()
+    rows = [b for b in regions.manual(profile['place'], choice) if regions.exact(b, choice)]
+    if not regions.consistent(profile) or len(rows) != 1:
+        raise errors.Oops('No matching local control. Run find to see the options for your location.')
+    row, = rows
+    print(row['name'] + '  ' + row['rights_url'])
+    print(row['instructions']['en'] + ' ' + row['instructions']['zh-Hans' if profile['place'] == 'china' else 'zh-Hant'])
+    if not webbrowser.open_new_tab(row['rights_url']):
+        print('Open the link above in the affected browser.')
+    print('Check the result on the official service. No request was marked sent or completed.')
+
+
+def do_letters(state, limit=20, match=None, everything=False, my_number=False):
     if person.need_profile(state) and not state['brokers']:  # no list yet (the region menu can be left without one): get it now
         print('\nGetting the list of data brokers first...')
         roster.load_brokers(state)
@@ -203,7 +219,14 @@ def do_letters(state, limit=20, match=None, everything=False):
         declined = True
         return False
 
-    made = tracker.prepare(state, limit, match, everything=everything, confirm=confirm)
+    def ask_number(broker):
+        print('Only for ' + broker['name'] + '. Your number will appear in the local draft and request history. '
+              'Use your own number only. Do not enter a code or send proof by email.')
+        prefix = '+852' if state['profile']['place'] == 'hong_kong' else '+886'
+        return prompts.read_prompt('Your number including ' + prefix + ' (hidden): ', secret=True)
+
+    made = tracker.prepare(state, limit, match, everything=everything, confirm=confirm,
+                           my_number=ask_number if my_number else None)
     if declined:
         print('\nNothing was written. Look the companies up with "find", skip any you do not want, then run "letters" again.')
         return
@@ -226,7 +249,11 @@ def do_letters(state, limit=20, match=None, everything=False):
                       + ', '.join(skipped_apps[:5]) + (' ... and ' + str(len(skipped_apps) - 5) + ' more' if len(skipped_apps) > 5 else '') + '.')
         return
     if regions.region(state['profile']):
-        print('\nEach letter includes your name and lookup emails. Review both languages before sending.')
+        print('\nReview both languages and the details included before sending.')
+        for request in made:
+            broker = state['brokers'][request['broker']]
+            if broker['mode'] == 'named':
+                print('  ' + broker['instructions']['en'] + ' ' + broker['rights_url'])
     elif state['profile'].get('reply_only'):
         print('\nEach letter lists your name, lookup addresses and any location details you supplied.')
     else:
@@ -268,6 +295,10 @@ def do_forms(state, limit=10, match=''):
             if skipped_apps:
                 print('Skipped app-* platform' + 's' * (len(skipped_apps) != 1) + ' (app-* platforms are turned off; run "apps on" to allow named ones): '
                       + ', '.join(skipped_apps[:5]) + (' ... and ' + str(len(skipped_apps) - 5) + ' more' if len(skipped_apps) > 5 else '') + '.')
+        return
+    if regions.region(state['profile']):
+        print('\nOpen the local form sheets and follow the provider instructions:\n  ' + pages.write_forms_page(state))
+        print('Enter private verification details only on the provider site. Run "sent REF" only after submitting each request.')
         return
     print('\n' + str(len(waiting)) + (' broker insists' if len(waiting) == 1 else ' brokers insist') + ' on their own form. Of course they do.')
     print('Open this page. It has each form and your details ready to paste:\n  ' + pages.write_forms_page(state))
@@ -584,7 +615,7 @@ def do_find(state, text):
 
     def guidance(b):
         note = b['instructions']
-        return ('      ' + note['en'] + ' ' + note[lang] + '\n'
+        return ('      ' + regions.action(b) + '\n      ' + note['en'] + ' ' + note[lang] + '\n'
                 '      Coverage: ' + b['evidence'] + ' (checked ' + b['checked'] + ')\n'
                 '      Request: ' + b['rights_url'] + '\n'
                 + ('      Instructions: ' + b['contact_source'] + '\n' if b['rights_url'] != b['contact_source'] else ''))

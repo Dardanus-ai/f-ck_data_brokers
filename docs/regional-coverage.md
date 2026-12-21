@@ -4,12 +4,12 @@ Reviewed 21 December 2026. Each **Source** points to evidence for that particula
 
 [中文简体](https://github.com/gary23w/f-ck_data_brokers/wiki/Chinese-Simplified) · [繁體中文](https://github.com/gary23w/f-ck_data_brokers/wiki/Chinese-Traditional) · [Português](https://github.com/gary23w/f-ck_data_brokers/wiki/Portuguese) · [How to use the tool](regional-opt-outs.md)
 
-| Your setup location | Email routes | Form routes | Separate self-service steps |
+| Your setup location | Email routes | Form routes | Browser or phone controls |
 | --- | ---: | ---: | ---: |
-| Mainland China | 7 | 4 | 11 |
-| Hong Kong | 3 | 5 | 3 |
-| Macao | 3 | 3 | 2 |
-| Taiwan | 3 | 4 | 5 |
+| Mainland China | 12 | 9 | 1 |
+| Hong Kong | 4 | 6 | 1 |
+| Macao | 3 | 4 | 1 |
+| Taiwan | 5 | 5 | 2 |
 
 ## Tracked requests
 
@@ -29,6 +29,19 @@ Run `python fuck_data_brokers.py find` after setup. Choose a provider by the ful
 | [探迹](https://cdn.tungee.com/webview-public/privacy.html) · Tungee | Exact name · Email | [Source](https://www.tungee.com/about/customer-story-detail/630c6623b966457d74f06c9a.html) | — | — | — | [Instructions](https://cdn.tungee.com/webview-public/privacy.html) |
 | [Dun & Bradstreet China](https://www.dnb.com.cn/legal-terms/privacy.html) · 邓白氏 | Exact name · Email | [Source](https://www.dnb.com.cn/legal-terms/privacy.html) | — | — | — | [Instructions](https://www.dnb.com.cn/legal-terms/privacy.html) |
 | [Dun & Bradstreet Hong Kong](https://www.dnb.com.hk/privacy-policy) · 鄧白氏 | Exact name · Form | — | [Source](https://www.dnb.com.hk/privacy-policy) | — | — | [Instructions](https://www.dnb.com.hk/privacy-policy) |
+| [企查查](https://help.qcc.com/spt/support/handle-contact) · Qichacha | Exact name · Email | [Source](https://www.qcc.com/) | — | — | — | [Instructions](https://help.qcc.com/spt/support/handle-contact) |
+| [天眼查](https://static.tianyancha.com/webview/rights_privacy_v3.html) · Tianyancha | Exact name · Email | [Source](https://app.tianyancha.com/) | — | — | — | [Instructions](https://static.tianyancha.com/webview/rights_privacy_hw_v1.html) |
+| [极光](https://www.jiguang.cn/disclaimer) · Jiguang | Exact name · Email | [Source](https://www.jiguang.cn/license/privacy) | — | — | — | [Instructions](https://www.jiguang.cn/license/privacy) |
+| [友盟+](https://dip.umeng.com/opt_out.html) · Umeng | Exact name · Email | [Source](https://www.umeng.com/page/policy/) | — | — | — | [Instructions](https://www.umeng.com/policy.html) |
+| [TalkingData](https://www.talkingdata.com/optout.jsp?languagetype=zh_cn) | Exact name · Email | [Source](https://www.talkingdata.com/insights.html) | — | — | — | [Instructions](https://www.talkingdata.com/sdkprivacy.jsp?languagetype=zh_cn) |
+| [HKJunkCall](https://hkjunkcall.com/en/privacy) | Exact name · Email with own number | — | [Source](https://hkjunkcall.com/en/about-us) | — | — | [Instructions](https://hkjunkcall.com/en/privacy) |
+| [Whoscall](https://whoscall.com/zh-hant/blog/articles/323-why_my_phone_number_is_on_Whoscall) | Exact name · Email with own number | — | — | — | [Source](https://whoscall.com/zh-hant/blog/articles/1789-whoscall-live-caller-id-plus) | [Instructions](https://whoscall.com/zh-hant/blog/articles/323-why_my_phone_number_is_on_Whoscall) |
+| [Dun & Bradstreet Taiwan](https://www.dnb.com.tw/Privacy-Policy) · 鄧白氏 | Exact name · Email | — | — | — | [Source](https://www.dnb.com.tw/Privacy-Policy) | [Instructions](https://www.dnb.com.tw/Privacy-Policy) |
+| [InfobelPRO](https://dpo.infobel.com/) | Exact name · Form | [Source](https://www.infobelpro.com/b2b-data/china) | [Source](https://www.infobelpro.com/b2b-data/hong-kong) | [Source](https://www.infobelpro.com/b2b-data/macao) | [Source](https://www.infobelpro.com/b2b-data/taiwan) | [Instructions](https://www.infobelpro.com/gdpr-best-practices) |
+| [水滴信用](https://shuidi.cn/self-service/contact) · Shuidi | Exact name · Form | [Source](https://shuidi.cn/support/home) | — | — | — | [Instructions](https://shuidi.cn/public/information) |
+| [百度号码](https://haoma.baidu.com/appeal) · Baidu Number | Exact name · Form | [Source](https://www.nxzx.gov.cn/zxgz/sqmy/sqmysejwyh/202508/t20250806_1026527.html) | — | — | — | [Instructions](https://haoma.baidu.com/privacy/index.html) |
+| [电话邦](https://www.dianhua.cn/appeal) · Dianhua | Exact name · Form | [Source](https://www.nxzx.gov.cn/zxgz/sqmy/sqmysejwyh/202508/t20250806_1026527.html) | — | — | — | [Instructions](https://m.dianhua.cn/disclaimer?apikey=wap) |
+| [腾讯手机管家](https://yun.m.qq.com/content.html#1) · Tencent Mobile Manager | Exact name · Form | [Source](https://consumer.huawei.com/cn/support/content/zh-cn00729511/) | — | — | — | [Instructions](https://yun.m.qq.com/) |
 
 ### What the evidence establishes
 
@@ -43,32 +56,34 @@ All routes start off. With `business off`, choose a single broker. For example, 
 
 `business on` includes the current group of work-contact brokers for your location in future runs. It excludes every **Exact name** row. The tool remembers the eligible list at the time you enable it. If you previously enabled the original two-broker list, choose again after updating. Check `find` before enabling more providers. Previously prepared requests and their history are separate from this setting.
 
-## Self-service controls
+### What the tool can do for the 16 previously manual services
 
-These appear separately in `find` and `more`. These pages never receive your profile from the tool. There is no draft, submission or reminder. A phone-label appeal is for an inaccurate label on your own line. A device or cookie control is specific to the app, device or browser. Neither establishes erasure of all records.
+All 16 require a separate choice. Run `python fuck_data_brokers.py find` for the exact command and the source for your location.
+
+**Eight accept email requests.** `letters --match NAME` creates a draft. After review, the existing `send` command can deliver queued mail. If you use a scheduled sender, check your drafts before its next run. An accepted message starts tracking. It cannot confirm removal.
+
+* Mainland China · For **企查查** use support if the company verification form is unavailable to you. **天眼查** may ask you to use in-app support. Request suppression of your own listed details. Neither request alters the official company register.
+* Mainland China · For **极光**, **友盟+** and **TalkingData**, request withdrawal from device analytics and ask for secure verification. These emails omit device IDs and saved lookup addresses. Use them only for services identified by your app. TalkingData supplies a device form if you already have the required identifier. The app operator may need to complete the change.
+* Hong Kong and Taiwan · Use `letters --match HKJunkCall --my-number` or `letters --match Whoscall --my-number` respectively. Enter your own number with +852 or +886 when prompted. The number goes in this request and its local history. It is never taken from your profile or carrier settings. Repeating setup discards pending number drafts. Check ownership requirements on the service before providing proof.
+* Taiwan · `letters --match "Dun & Bradstreet Taiwan"` requests removal of your personal business contacts under **合作廠商行銷**. The company record can remain. The Taiwan notice lists a separate local mailbox.
+
+**Five have tracked form sheets.** Run `forms --match NAME` for one. The tool prepares the local text and official link. You control the website, verification and submission. Run `sent REF` only when you have submitted the request.
+
+* **InfobelPRO** · Choose the relevant listing or marketing option on the DPO form. Listing deletion requires its public link. Check the proof requirements before deciding whether to proceed.
+* Mainland China · **水滴信用** requires control of the misused phone number or email. Verify it on the site and select the affected companies.
+* Mainland China · **百度号码**, **电话邦** and **腾讯手机管家** are for inaccurate labels on your own number. These sheets leave the number and proof out. Tencent can require QQ sign-in. An appeal can correct a label without deleting the record.
+
+## Browser and phone controls
+
+Use `python fuck_data_brokers.py control Vpon` in Hong Kong, Macao or Taiwan, or `control Bridgewell` in Taiwan. Opening the direct link may change a cookie in the default browser. To use a different browser, copy the link from `find` instead. Confirm the result there. Clearing cookies may reset the choice. For app controls see Vpon’s section G. In mainland China `control 360` opens support instructions. Call from the affected line yourself. No call is placed. None of these actions creates a request or records a successful opt-out.
 
 | Provider and request page | Route | Mainland China | Hong Kong | Macao | Taiwan | How to request |
 | --- | --- | --- | --- | --- | --- | --- |
-| [Dun & Bradstreet Taiwan](https://www.dnb.com.tw/Privacy-Policy) · 鄧白氏 | Contact in notice | — | — | — | [Source](https://www.dnb.com.tw/Privacy-Policy) | [Instructions](https://www.dnb.com.tw/Privacy-Policy) |
-| [InfobelPRO](https://www.infobelpro.com/gdpr-best-practices) | DPO instructions | [Source](https://www.infobelpro.com/b2b-data/china) | [Source](https://www.infobelpro.com/b2b-data/hong-kong) | [Source](https://www.infobelpro.com/b2b-data/macao) | [Source](https://www.infobelpro.com/b2b-data/taiwan) | [Instructions](https://www.infobelpro.com/privacy) |
-| [企查查](https://help.qcc.com/spt/support/handle-contact) · Qichacha | Listing | [Source](https://www.qcc.com/) | — | — | — | [Instructions](https://help.qcc.com/spt/support/home) |
-| [水滴信用](https://shuidi.cn/self-service/contact) · Shuidi | Listing | [Source](https://shuidi.cn/support/home) | — | — | — | [Instructions](https://shuidi.cn/public/information) |
-| [天眼查](https://static.tianyancha.com/webview/rights_privacy_v3.html) · Tianyancha | Listing | [Source](https://app.tianyancha.com/) | — | — | — | [Instructions](https://static.tianyancha.com/webview/useragreement_v1.html) |
-| [极光](https://www.jiguang.cn/disclaimer) · Jiguang | Device / browser | [Source](https://www.jiguang.cn/license/privacy) | — | — | — | [Instructions](https://www.jiguang.cn/disclaimer) |
-| [友盟+](https://dip.umeng.com/opt_out.html) · Umeng | Device / browser | [Source](https://www.umeng.com/page/policy/) | — | — | — | [Instructions](https://www.umeng.com/page/policy/) |
-| [TalkingData](https://www.talkingdata.com/sdkprivacy.jsp?languagetype=zh_cn) | Device / browser | [Source](https://www.talkingdata.com/insights.html) | — | — | — | [Instructions](https://www.talkingdata.com/sdkprivacy.jsp?languagetype=zh_cn) |
-| [Vpon](https://www.vpon.com/zh-hant/privacy-policy/) · 威朋 | Device / browser | — | [Source](https://www.vpon.com/zh-hant/data-analysis/) | [Source](https://www.vpon.com/zh-hant/data-analysis/) | [Source](https://www.vpon.com/zh-hant/data-analysis/) | [Instructions](https://www.vpon.com/zh-hant/privacy-policy/) |
-| [Bridgewell](https://www.bridgewell.com/privacy/) · 宇匯 | Device / browser | — | — | — | [Source](https://www.bridgewell.com/bridgewell-pixnet-datacollab/) | [Instructions](https://www.bridgewell.com/privacy/) |
-| [百度号码](https://haoma.baidu.com/) · Baidu Number | Number review | [Source](https://www.nxzx.gov.cn/zxgz/sqmy/sqmysejwyh/202508/t20250806_1026527.html) | — | — | — | [Instructions](https://haoma.baidu.com/privacy/index.html) |
-| [电话邦](https://www.dianhua.cn/appeal) · Dianhua | Number review | [Source](https://www.nxzx.gov.cn/zxgz/sqmy/sqmysejwyh/202508/t20250806_1026527.html) | — | — | — | [Instructions](https://m.dianhua.cn/disclaimer?apikey=wap) |
-| [腾讯手机管家](https://yun.m.qq.com/) · Tencent Mobile Manager | Number review | [Source](https://consumer.huawei.com/cn/support/content/zh-cn00729511/) | — | — | — | [Instructions](https://yun.m.qq.com/) |
-| [360手机卫士](https://www.360.cn/about/contactus.html?page=kefu) · 360 | Number review | [Source](https://consumer.huawei.com/cn/support/content/zh-cn00729511/) | — | — | — | [Instructions](https://www.360.cn/about/contactus.html?page=kefu) |
-| [HKJunkCall](https://hkjunkcall.com/en/privacy) | Number review | — | [Source](https://hkjunkcall.com/en/about-us) | — | — | [Instructions](https://hkjunkcall.com/en/privacy) |
-| [Whoscall](https://whoscall.com/zh-hant/blog/articles/323-why_my_phone_number_is_on_Whoscall) | Number review | — | — | — | [Source](https://whoscall.com/zh-hant/blog/articles/1789-whoscall-live-caller-id-plus) | [Instructions](https://whoscall.com/zh-hant/blog/articles/323-why_my_phone_number_is_on_Whoscall) |
+| [Vpon](https://opt.vpadn.com/cookie/) · 威朋 | Browser control | — | [Source](https://www.vpon.com/zh-hant/data-analysis/) | [Source](https://www.vpon.com/zh-hant/data-analysis/) | [Source](https://www.vpon.com/zh-hant/data-analysis/) | [Instructions](https://www.vpon.com/zh-hant/privacy-policy/) |
+| [Bridgewell](https://opt.scupio.com/recweb/optout.aspx?lang=zh-Hant) · 宇匯 | Browser control | — | — | — | [Source](https://www.bridgewell.com/bridgewell-pixnet-datacollab/) | [Instructions](https://www.bridgewell.com/privacy/) |
+| [360手机卫士](https://www.360.cn/about/contactus.html?page=kefu) · 360 | Call from own line | [Source](https://consumer.huawei.com/cn/support/content/zh-cn00729511/) | — | — | — | [Instructions](https://www.360.cn/about/contactus.html?page=kefu) |
 
-For Dun & Bradstreet Taiwan, see **合作廠商行銷** and use the contact details at the end of its Taiwan notice. You can ask for removal of your own contact details from its business contact database. Company information may remain. The tool does not reuse the mainland or Hong Kong channels in Taiwan.
-
-InfobelPRO describes identity requirements. Read them before deciding whether to proceed. Check the service or app involved before using a control. Never send identification scans, one-time codes or device identifiers by ordinary email. For a company listing, request removal of your own contact details only. For a phone label, verify the owner of the labelling database first. HKJunkCall and Whoscall are separate services from Gogolook.
+Do not email identity documents, device identifiers or verification codes. Only a recognised provider should receive your information.
 
 ## Adding another provider
 

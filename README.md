@@ -260,12 +260,12 @@ Use the [main branch ZIP](https://github.com/gary23w/f-ck_data_brokers/archive/r
 
 **Mainland China, Hong Kong, Macao and Taiwan** each have a [reviewed list with sources for each region](docs/regional-coverage.md). Choose where you live in `setup` and run `find` to see the evidence and instructions. Only choose a provider if you have reason to think it holds your information.
 
-| Where you live | Email drafts | Form sheets | Self-service options |
+| Where you live | Email drafts | Form sheets | Browser or phone controls |
 | --- | ---: | ---: | ---: |
-| Mainland China | 7 | 4 | 11 |
-| Hong Kong | 3 | 5 | 3 |
-| Macao | 3 | 3 | 2 |
-| Taiwan | 3 | 4 | 5 |
+| Mainland China | 12 | 9 | 1 |
+| Hong Kong | 4 | 6 | 1 |
+| Macao | 3 | 4 | 1 |
+| Taiwan | 5 | 5 | 2 |
 
 Work-contact requests start off. To choose one provider, use its full name.
 
@@ -276,9 +276,11 @@ python fuck_data_brokers.py forms --match AroundDeal
 
 The first command prepares a Chinese and English email for review. The second prepares a local form sheet for you to submit yourself. Neither command sends anything. Run only the one you need. If you live elsewhere, keep your actual location and choose a language separately for a blank request.
 
-In mainland China, `python fuck_data_brokers.py letters --match 启信宝` prepares a request about your contact details. For 企查查 use `python fuck_data_brokers.py find 企查查` to see the official self-service steps. Self-service options never enter the send queue.
+Run `python fuck_data_brokers.py find` for the exact command for each local provider. In mainland China, `letters --match 企查查` prepares a support request and `forms --match 水滴信用` prepares the steps for contact verification. For phone-label emails, use `letters --match HKJunkCall --my-number` in Hong Kong or `letters --match Whoscall --my-number` in Taiwan. The tool asks for your own number separately and includes it in the draft.
 
-The four regions now save the work-contact providers you enable with `business on`. Earlier settings without a saved list need a fresh opt-in. Check the list before enabling scheduled requests. For the three mainland directories and Dun & Bradstreet in mainland China or Hong Kong, select each one by name. Taiwan has a separate self-service route for Dun & Bradstreet.
+[See what can be automated](docs/regional-coverage.md#what-the-tool-can-do-for-the-16-previously-manual-services). All 16 services previously listed as self-service require an individual choice. The eight email routes use the normal send queue. Five form sheets need you to submit the request. The remaining three open local browser controls or instructions for calling from the affected line. Opening a cookie control may change that browser’s settings.
+
+`business on` saves only the work-contact providers you enable. Earlier settings without a saved list need a fresh opt-in. Check the list before enabling scheduled requests. Once you create an email draft, a scheduled sender can send it.
 
 [Download the offline guide and 69 templates](https://raw.githubusercontent.com/wiki/gary23w/f-ck_data_brokers/guides/regional-opt-outs.zip) · [简体中文使用指南](https://github.com/gary23w/f-ck_data_brokers/wiki/Chinese-Simplified) · [繁體中文使用指南](https://github.com/gary23w/f-ck_data_brokers/wiki/Chinese-Traditional)
 

@@ -397,7 +397,7 @@ def covers(place, entry, key=''):
     """An EU-wide listing includes each EU setup choice. A country-only listing stays local."""
     if place in regions.PLACES:
         return regions.matches(place, key, entry)
-    if entry.get('regional'):
+    if key.startswith('step-') or entry.get('regional'):
         return False
     only = entry.get('only', PLACES)
     return place in only or (place in ('spain', 'austria') and 'eu' in only)

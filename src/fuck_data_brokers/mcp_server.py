@@ -23,7 +23,7 @@ TOOLS = [
      'When several wait for one request, the error lists them: ask the person which one to leave out and pass REF:LABEL.', {'text': 'Part of a broker name, or a request reference (REF:LABEL for one of several emails waiting for it)', 'undo': '"yes" to stop skipping them'}, ['text']),
     ('fdb_write_letters', 'Write deletion and opt-out letters for brokers not yet asked. Returns each letter and its draft file. Sends nothing. Letters include the name and email address, plus any second email, locality, region and country or territory supplied. '
      'Some companies may not hold the person yet, and the letter gives them the person\'s name and email: show them that warning before sending. If they already agreed before writing, pass accept_warning "yes".',
-     {'limit': 'How many (default 20)', 'match': 'Only brokers whose name contains this text', 'accept_warning': '"yes" only if the person already agreed that some companies may not hold them and the letter gives them their name and email'}, []),
+     {'limit': 'How many (default 20)', 'match': 'Only brokers whose name contains this text. Regional named routes require the full name.', 'my_number': 'Only for HKJunkCall or Whoscall. Use only a number the person explicitly supplied as their own for this request, with +852 or +886. Never a code or an address-book entry.', 'accept_warning': '"yes" only if the person already agreed that some companies may not hold them and the letter gives them their name and email'}, []),
     ('fdb_forms', 'Lists pages for brokers that require a form. Confirm the page takes privacy requests. Do not fill unidentified forms or trial signups. If enter is present, use only those values while the person watches. Check for extra requirements at each step. Never upload an identity document. The person completes any CAPTCHA and submits the request. Only after submission call fdb_mark_sent.', {'limit': 'How many (default 10)', 'match': 'Only brokers whose name contains this text'}, []),
     ('fdb_check_form', 'Before the person fills a broker\'s form: read the form page and say what it asks for, compared with what their letter already gave (name, email, city, region, country). '
      'The tool fetches the page itself, with no cookies and nothing about the person, and only from the broker\'s own website or a known privacy form service; you need not open it. It fills in and submits nothing. '
@@ -153,7 +153,7 @@ def run_tool(name, args):
     elif name == 'fdb_write_letters':
         if str(args.get('accept_warning', '')).strip().lower() in ('yes', 'true', '1'):
             tracker.accept_letters_warning(state)
-        made = tracker.prepare(state, how_many(args, 20), args.get('match', ''))
+        made = tracker.prepare(state, how_many(args, 20), args.get('match', ''), my_number=args.get('my_number'))
         out = {'written': len(made), 'letters': [{'ref': r['ref'], 'to': state['brokers'][r['broker']]['email'], 'broker': state['brokers'][r['broker']]['name'], 'subject': r['subject'], 'draft': r['draft']} for r in made],
                'send_page': pages.write_send_page(state),
                'next': 'The person opens send_page in a browser and clicks one button per letter (free, no setup), then you call fdb_mark_sent. Or use fdb_send if an app password is set.'}
@@ -172,16 +172,19 @@ def run_tool(name, args):
             item = {'ref': r['ref'], 'broker': state['brokers'][r['broker']]['name'], 'form_page': formcheck.request_form(state, r)}
             broker = state['brokers'][r['broker']]
             if broker.get('regional'):
-                item.update(instructions=broker['instructions'], contact_source=broker['contact_source'])
+                item.update(instructions=broker['instructions'], contact_source=broker['contact_source'], evidence=broker['evidence'])
             note, hold = formcheck.saved_check(state, r)
             if note:
                 item['what_it_asks'] = note
-            if not hold:
+            if not hold and regions.private_form(broker):
+                item['enter'] = {'request_text': r['body']}
+                item['verification'] = 'The person enters the affected contact details and any verification on the service themselves.'
+            elif not hold:
                 item['enter'] = {'name': profile['name'], **{'email' + str(n + 1) * bool(n): address for n, address in enumerate(person.lookup_emails(profile))},
                                  **{key: profile[key] for key in ('city', 'region', 'country') if key in profile and not regions.region(profile)}, 'request_text': r['body']}
             forms.append(item)
         out = {'forms': forms, 'page_for_the_person': pages.write_forms_page(state)}
-        if profile['place'] in regions.PLACES:
+        if regions.consistent(profile):
             out['self_service'] = regions.manual(profile['place'], args.get('match', ''))
     elif name == 'fdb_check_inbox':
         if not os.environ.get('FDB_SMTP_PASS'):

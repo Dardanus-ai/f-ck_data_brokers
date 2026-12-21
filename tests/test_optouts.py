@@ -87,6 +87,9 @@ class OptOutTests(unittest.TestCase):
                     self.assertEqual(len(rows), {'cn': 22, 'hk': 11, 'mo': 8, 'tw': 12}[code])
                     for route, title, category, notes in rows:
                         self.assertTrue(route.startswith(code + '-'))
+                        command = data['commands'][route]
+                        self.assertTrue(command.startswith(('letters --match "', 'forms --match "', 'control "')))
+                        self.assertEqual('--my-number' in command, title in ('Whoscall', 'HKJunkCall'))
                         self.assertEqual(set(notes), {'zh-Hans', 'zh-Hant', 'pt', 'en'})
                         self.assertTrue(data['links'][route].startswith('https://'))
                         self.assertTrue(data['links'][route + '-coverage'].startswith('https://'))

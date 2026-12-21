@@ -828,6 +828,7 @@ def read_reply(state, ref, text, automatic=False):
         missing = (left_out(person.for_broker(profile, broker), theirs, request['body'])
                    if kind in SETTLED and request['state'] not in SETTLED and request.get('sent_at')
                    and broker.get('email') and request.get('via') != 'form'
+                   and not (broker.get('regional') and broker.get('category') in ('device', 'number'))
                    and 'partial' not in request['answers'] else [])
         if missing:
             subject, body = templates.partial_letter(profile, broker, request, kind, missing)

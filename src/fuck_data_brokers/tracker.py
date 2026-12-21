@@ -19,13 +19,20 @@ def accept_letters_warning(state):
     state['letters_warning_accepted'] = True
 
 
-def prepare(state, limit=20, match='', forms=False, everything=False, confirm=None, keys=None):
+def prepare(state, limit=20, match='', forms=False, everything=False, confirm=None, keys=None, my_number=None):
     """Write first letters for brokers that have an email address and no request yet. `match` keeps it to
     brokers whose name contains that text. With `forms`, it is the brokers with no email address instead.
     `confirm` is asked once, before the first letter is written, and returns whether to go ahead. `keys` keeps it to those entries."""
     profile, law = person.need_profile(state), person.law_of(state)
-    if regions.region(profile) and profile['place'] not in regions.PLACES:
+    if regions.region(profile) and not regions.consistent(profile):
         raise errors.Oops(regions.CHECK)
+    if my_number is not None:
+        choice = str(match or '').strip().lower()
+        targets = {k for k, b in regions.reviewed(profile['place']).items()
+                   if regions.number_email(b) and regions.exact(b, choice)}
+        if forms or len(targets) != 1:
+            raise errors.Oops('Use --my-number only with the full name of a local phone review service listed by find.')
+        keys = targets if keys is None else targets.intersection(keys)
     # A broker that said "done" or "nothing here" is asked again after AGAIN_DAYS: they buy the same data again. No law sets the number.
     asked = {r['broker'] for r in state['requests'].values() if forms or r['state'] not in ('done', 'no_record') or r['sent_at'] > clock.now() - AGAIN_DAYS * clock.DAY}
     asked |= {state['brokers'][key].get('same_as') for key in asked if key in state['brokers']} - {None}  # a letter to one copy of a company asks the company
@@ -37,14 +44,21 @@ def prepare(state, limit=20, match='', forms=False, everything=False, confirm=No
             continue
         if keys is not None and key not in keys or not regions.contains(broker, want) or not app_ok(state, key, want) or not telecom.tel_ok(state, key) or not laws.covers(profile['place'], broker, key) or not business_ok(state, broker, want, key) or (broker.get('email') or not addresses.form_url(broker) if forms else not broker.get('email')):
             continue
+        if regions.number_email(broker) and my_number is None:
+            raise errors.Oops('This service needs your own number. Add --my-number to enter it privately for this request.')
         if not made and confirm is not None and not confirm():
             break
         ref = records.new_ref()
         mine = telecom.with_phone(state, key, person.for_broker(profile, broker))
+        if regions.number_email(broker):
+            number = my_number(broker) if callable(my_number) else my_number
+            mine = dict(mine, regional_number=regions.own_number(profile['place'], number))
         subject, body = write_letter(mine, broker, key, law, ref, forms, everything)
         request = {'ref': ref, 'broker': key, 'law': law, 'state': 'draft', 'subject': subject, 'body': body, 'sent_at': 0, 'due_at': 0, 'answers': []}
         if profile['place'] in regions.PLACES:
             request['regional_place'] = profile['place']
+            if key.startswith('step-'):
+                request['regional_target'] = broker['email'] or broker['rights_url']
         request.update({'via': 'form'} if forms else {'draft': outbound.write_draft(mine, broker['email'], subject, body, ref, 'request')})
         records.log(request, 'Form sheet written.' if forms else 'Letter written.')
         state['requests'][ref] = request
@@ -108,6 +122,10 @@ def redraft(state):
         if not regions.allowed(state, request) or not laws.covers(profile['place'], broker, request['broker']):
             if not request['sent_at']:  # never reached them: thrown away, as forget() does. One that went out keeps its record.
                 del state['requests'][ref]
+            continue
+        if regions.number_email(broker) and not request['sent_at']:
+            # Never carry a private number into a new profile or regenerate from another saved phone.
+            del state['requests'][ref]
             continue
         mine = telecom.with_phone(state, request['broker'], person.for_broker(profile, broker))
         subject, body = write_letter(mine, broker, request['broker'], law, ref, forms, templates.APP_ALL in request['body'])

@@ -16,10 +16,12 @@ def guide():
     data = json.loads((HERE / 'guide.json').read_text(encoding='utf-8'))
     # Each route, including its evidence, must come from the selected place.
     data['providers'] = {}
+    data['commands'] = {}
     for place, code in regions.PLACES.items():
         providers = []
         for key, row in regions.reviewed(place).items():
             route = code + '-' + key
+            data['commands'][route] = regions.action(row)
             data['links'][route] = row['rights_url']
             data['links'][route + '-coverage'] = row['evidence']
             if row['contact_source'] != row['rights_url']:

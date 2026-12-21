@@ -3305,63 +3305,63 @@
   "step-dnb-tw": {
    "name": "Dun & Bradstreet Taiwan",
    "alias": "鄧白氏",
-   "email": "",
+   "email": "eservice@dnb.com",
    "website": "https://www.dnb.com.tw",
    "rights_url": "https://www.dnb.com.tw/Privacy-Policy",
    "contact_source": "https://www.dnb.com.tw/Privacy-Policy",
    "coverage": {
     "taiwan": "https://www.dnb.com.tw/Privacy-Policy"
    },
-   "mode": "manual",
-   "category": "marketing",
+   "mode": "named",
+   "category": "contacts",
    "checked": "2026-12-21",
    "instructions": {
-    "en": "See 合作廠商行銷 and use the contact at the end of the Taiwan notice. Ask to remove your personal details from the business contact database. Your company’s record may remain.",
-    "zh-Hans": "参阅台湾隐私声明的「合作廠商行銷」，按文末联系方式申请从商业联系数据库中移除本人的联系方式。企业记录可能保留。",
-    "zh-Hant": "請參閱臺灣隱私權聲明的「合作廠商行銷」，透過文末的聯繫方式申請從商業聯繫資料庫移除本人的聯絡資料。公司紀錄仍可能保留。",
-    "pt": "Consulte a secção 合作廠商行銷. Use o contacto no fim da declaração de Taiwan para pedir a remoção dos seus dados pessoais da base de contactos comerciais. O registo da empresa pode permanecer."
+    "en": "Request removal of your personal details from the Taiwan business contact database under 合作廠商行銷. The company record can remain.",
+    "zh-Hans": "依据「合作廠商行銷」申请从台湾商业联系数据库中移除本人的联系方式。公司记录可能保留。",
+    "zh-Hant": "依「合作廠商行銷」申請從臺灣商業聯繫資料庫移除本人的聯絡資料。公司紀錄仍可能保留。",
+    "pt": "Peça a remoção dos seus dados pessoais da base de contactos comerciais de Taiwan. O registo da empresa pode permanecer."
    }
   },
   "step-infobel": {
    "name": "InfobelPRO",
    "email": "",
    "website": "https://www.infobelpro.com",
-   "rights_url": "https://www.infobelpro.com/gdpr-best-practices",
-   "contact_source": "https://www.infobelpro.com/privacy",
+   "rights_url": "https://dpo.infobel.com/",
+   "contact_source": "https://www.infobelpro.com/gdpr-best-practices",
    "coverage": {
     "china": "https://www.infobelpro.com/b2b-data/china",
     "hong_kong": "https://www.infobelpro.com/b2b-data/hong-kong",
     "macao": "https://www.infobelpro.com/b2b-data/macao",
     "taiwan": "https://www.infobelpro.com/b2b-data/taiwan"
    },
-   "mode": "manual",
-   "category": "profile",
+   "mode": "named",
+   "category": "directory",
    "checked": "2026-12-21",
    "instructions": {
-    "en": "Review the DPO instructions before opening the form. It asks for proof of identity. Do not email an ID.",
-    "zh-Hans": "先阅读数据保护官的说明，表单要求身份证明。请勿通过邮件发送证件。",
-    "zh-Hant": "先閱讀資料保護主任的說明，表格要求身分證明。請勿以電郵寄送證件。",
-    "pt": "Leia as instruções do encarregado antes de abrir o formulário. É pedida prova de identidade. Evite enviar documentos por correio electrónico."
+    "en": "In the DPO form select the matching listing or marketing option. For a listing, choose deletion and provide its public link. Proof may be required.",
+    "zh-Hans": "在数据保护官表单中选名录或营销。删除名录时选择删除并填写对应公开链接。可能需要核验身份。",
+    "zh-Hant": "在資料保護主任表單中選擇名錄或行銷。刪除名錄時選擇刪除並填寫相應的公開連結。可能需要核實身分。",
+    "pt": "No formulário do DPO escolha a listagem ou o marketing. Para eliminar a listagem forneça o endereço público. Pode ser necessário comprovar a identidade."
    }
   },
   "step-qcc": {
    "name": "企查查",
    "alias": "Qichacha",
-   "email": "",
+   "email": "kefu@qcc.com",
    "website": "https://help.qcc.com",
    "rights_url": "https://help.qcc.com/spt/support/handle-contact",
-   "contact_source": "https://help.qcc.com/spt/support/home",
+   "contact_source": "https://help.qcc.com/spt/support/handle-contact",
    "coverage": {
     "china": "https://www.qcc.com/"
    },
-   "mode": "manual",
+   "mode": "named",
    "category": "listing",
    "checked": "2026-12-21",
    "instructions": {
-    "en": "Remove a contact on a company page. Ask support if you cannot verify as the business.",
-    "zh-Hans": "移除企业页面上的联系方式。个人无法进行企业认证时请咨询客服。",
-    "zh-Hant": "移除企業頁面上的聯絡資料。個人無法進行企業認證時請聯絡客服。",
-    "pt": "Retire o seu contacto de uma ficha. Se não puder verificar a empresa, fale com o apoio."
+    "en": "If the company verification form is unavailable to you, ask support to remove your own listed contact details. Only use the licence check on the official site if authorised.",
+    "zh-Hans": "如不能自助核验企业身份，可请客服删除企业页面上的本人联系方式。仅在获得授权后通过官网核验执照。",
+    "zh-Hant": "如未能自行核實企業身分，可請客服移除公司頁面上本人的聯絡資料。須獲授權才可在官網核實執照。",
+    "pt": "Se não puder validar a empresa no formulário, peça ao apoio que retire os seus contactos. Só verifique a licença no site oficial se tiver autorização."
    }
   },
   "step-shuidi": {
@@ -3374,93 +3374,93 @@
    "coverage": {
     "china": "https://shuidi.cn/support/home"
    },
-   "mode": "manual",
-   "category": "listing",
+   "mode": "named",
+   "category": "verification",
    "checked": "2026-12-21",
    "instructions": {
-    "en": "Use 处理联系方式 to request masking of your own phone number or email on a company listing.",
-    "zh-Hans": "选择“处理联系方式”，申请屏蔽企业页面上的本人电话或邮箱。",
-    "zh-Hant": "選擇「处理联系方式」，申請隱藏企業頁面上的本人電話或電郵地址。",
-    "pt": "Use «处理联系方式» para ocultar o seu número ou endereço electrónico numa ficha de empresa."
+    "en": "Select 处理手机号 or 处理联系邮箱. Verify the affected phone or email on the site and select the incorrect business association. Keep the code on the site.",
+    "zh-Hans": "选择「处理手机号」或「处理联系邮箱」，在官网核验本人的号码或邮箱，再选择误用该信息的企业。仅在官网输入验证码。",
+    "zh-Hant": "選擇「处理手机号」或「处理联系邮箱」，在官網核實本人的號碼或電郵，再選擇誤用該資料的企業。僅在官網輸入驗證碼。",
+    "pt": "Escolha o telefone ou correio electrónico. Confirme o contacto no site e seleccione a empresa que o usou por engano. Use o código apenas no site."
    }
   },
   "step-tianyancha": {
    "name": "天眼查",
    "alias": "Tianyancha",
-   "email": "",
+   "email": "kf@tianyancha.com",
    "website": "https://static.tianyancha.com",
    "rights_url": "https://static.tianyancha.com/webview/rights_privacy_v3.html",
-   "contact_source": "https://static.tianyancha.com/webview/useragreement_v1.html",
+   "contact_source": "https://static.tianyancha.com/webview/rights_privacy_hw_v1.html",
    "coverage": {
     "china": "https://app.tianyancha.com/"
    },
-   "mode": "manual",
+   "mode": "named",
    "category": "listing",
    "checked": "2026-12-21",
    "instructions": {
-    "en": "Use product settings or support for a specific record. The source register may remain public.",
-    "zh-Hans": "在产品页面处理或联系客服。原始登记信息可能仍然公开。",
-    "zh-Hant": "透過產品頁面或客服處理。原始登記資料可能仍然公開。",
-    "pt": "Use as definições ou o apoio do serviço. O registo original pode continuar público."
+    "en": "Ask support to suppress your own listed contacts. Support may direct you to the app or online chat. Official registration records can remain.",
+    "zh-Hans": "向客服申请屏蔽名录中的本人联系方式。客服可能要求在应用内或在线办理。登记信息可能保留。",
+    "zh-Hant": "請客服隱藏名錄中本人的聯絡資料。可能需要透過應用程式或線上客服辦理。登記資料可保留。",
+    "pt": "Peça ao apoio que oculte os seus contactos. Pode ser preciso usar a aplicação ou o chat. O registo oficial pode permanecer."
    }
   },
   "step-jiguang": {
    "name": "极光",
    "alias": "Jiguang",
-   "email": "",
+   "email": "support@jiguang.cn",
    "website": "https://www.jiguang.cn",
    "rights_url": "https://www.jiguang.cn/disclaimer",
-   "contact_source": "https://www.jiguang.cn/disclaimer",
+   "contact_source": "https://www.jiguang.cn/license/privacy",
    "coverage": {
     "china": "https://www.jiguang.cn/license/privacy"
    },
-   "mode": "manual",
+   "mode": "named",
    "category": "device",
    "checked": "2026-12-21",
    "instructions": {
-    "en": "Device control asks for Android ID or IDFA. Use only the official page.",
-    "zh-Hans": "设备退出页面要求 Android ID 或 IDFA，仅在官方页面处理。",
-    "zh-Hant": "裝置退出頁面要求 Android ID 或 IDFA，僅在官方頁面處理。",
-    "pt": "Apenas na página oficial. O formulário pede o Android ID ou IDFA."
+    "en": "Request withdrawal through section 10. Use the official device page if an Android ID or IDFA is needed. Never email a device ID.",
+    "zh-Hans": "按第十条联系极光申请撤回授权。如需 Android ID 或 IDFA，仅在官方退出页面输入，勿用邮件发送。",
+    "zh-Hant": "依第十條聯絡極光撤回授權。如需 Android ID 或 IDFA，僅在官方退出頁輸入，請勿以電郵傳送。",
+    "pt": "Retire a autorização junto do apoio indicado na secção 10. Introduza o Android ID ou IDFA apenas na página oficial, nunca por correio electrónico."
    }
   },
   "step-umeng": {
    "name": "友盟+",
    "alias": "Umeng",
-   "email": "",
+   "email": "Umeng_Legal@service.umeng.com",
    "website": "https://dip.umeng.com",
    "rights_url": "https://dip.umeng.com/opt_out.html",
-   "contact_source": "https://www.umeng.com/page/policy/",
+   "contact_source": "https://www.umeng.com/policy.html",
    "coverage": {
     "china": "https://www.umeng.com/page/policy/"
    },
-   "mode": "manual",
+   "mode": "named",
    "category": "device",
    "checked": "2026-12-21",
    "instructions": {
-    "en": "Check how to decline participation in data analysis. The app can help.",
-    "zh-Hans": "查询退出数据分析的方式，也可联系应用运营者。",
-    "zh-Hant": "查詢退出資料分析的方式，也可聯絡應用程式營運者。",
-    "pt": "Consulte o processo de recusa da análise de dados. Pode recorrer à aplicação."
+    "en": "Ask the privacy officer to opt your device out of analytics and provide secure matching instructions. The app developer may need to help.",
+    "zh-Hans": "请个人信息保护负责人协助退出终端设备数据分析，并提供安全核验方式。可能需要应用开发者协助。",
+    "zh-Hant": "請個人資料保護負責人協助退出裝置資料分析並提供安全核實方式。可能需要應用程式開發者協助。",
+    "pt": "Peça ao responsável pela privacidade que exclua o seu dispositivo da análise e indique como o verificar em segurança. Pode precisar da ajuda da aplicação."
    }
   },
   "step-talkingdata": {
    "name": "TalkingData",
-   "email": "",
+   "email": "support@tendcloud.com",
    "website": "https://www.talkingdata.com",
-   "rights_url": "https://www.talkingdata.com/sdkprivacy.jsp?languagetype=zh_cn",
+   "rights_url": "https://www.talkingdata.com/optout.jsp?languagetype=zh_cn",
    "contact_source": "https://www.talkingdata.com/sdkprivacy.jsp?languagetype=zh_cn",
    "coverage": {
     "china": "https://www.talkingdata.com/insights.html"
    },
-   "mode": "manual",
+   "mode": "named",
    "category": "device",
    "checked": "2026-12-21",
    "instructions": {
-    "en": "Use the app developer if the device page does not use HTTPS.",
-    "zh-Hans": "退出页面没有使用 HTTPS 时，请通过应用开发者办理。",
-    "zh-Hant": "退出頁面未使用 HTTPS 時，請透過應用程式開發者辦理。",
-    "pt": "Recorra ao responsável pela aplicação se a página não usar HTTPS."
+    "en": "Use the HTTPS device form for a device ID and CAPTCHA. If you cannot use it, ask support to stop collection and provide a secure alternative.",
+    "zh-Hans": "在 HTTPS 官网填写设备标识符和验证码。如无法使用，请联系客服停止收集并提供安全的替代方式。",
+    "zh-Hant": "在 HTTPS 官網填寫裝置識別碼與驗證碼。如無法使用，請聯絡客服停止收集並提供安全替代方式。",
+    "pt": "Use o formulário HTTPS para o identificador e o CAPTCHA. Se não conseguir, peça ao apoio a interrupção da recolha e uma alternativa segura."
    }
   },
   "step-vpon": {
@@ -3468,7 +3468,7 @@
    "alias": "威朋",
    "email": "",
    "website": "https://www.vpon.com",
-   "rights_url": "https://www.vpon.com/zh-hant/privacy-policy/",
+   "rights_url": "https://opt.vpadn.com/cookie/",
    "contact_source": "https://www.vpon.com/zh-hant/privacy-policy/",
    "coverage": {
     "hong_kong": "https://www.vpon.com/zh-hant/data-analysis/",
@@ -3476,13 +3476,13 @@
     "taiwan": "https://www.vpon.com/zh-hant/data-analysis/"
    },
    "mode": "manual",
-   "category": "device",
+   "category": "browser",
    "checked": "2026-12-21",
    "instructions": {
-    "en": "Section G covers browser and device controls. Clearing cookies may reset your choice.",
-    "zh-Hans": "第 G 节介绍浏览器与设备选项。清除 Cookie 后可能需要重新操作。",
-    "zh-Hant": "第 G 節介紹瀏覽器與裝置選項。清除 Cookie 後可能須重新設定。",
-    "pt": "Consulte a secção G. Depois de apagar os cookies pode ter de repetir a escolha."
+    "en": "Open the cookie control in the affected browser. Check the result. Section G explains app settings. Clearing cookies may reset your choice.",
+    "zh-Hans": "在受影响的浏览器中打开 Cookie 控件并核对结果。应用设置见第 G 节。清除 Cookie 后可能需要重新操作。",
+    "zh-Hant": "在受影響的瀏覽器開啟 Cookie 選項並核對結果。應用程式設定見第 G 節。清除 Cookie 後可能須重新操作。",
+    "pt": "Abra o controlo de cookies no navegador em causa e confirme o resultado. Consulte a secção G para aplicações. Repita se apagar os cookies."
    }
   },
   "step-bridgewell": {
@@ -3490,19 +3490,19 @@
    "alias": "宇匯",
    "email": "",
    "website": "https://www.bridgewell.com",
-   "rights_url": "https://www.bridgewell.com/privacy/",
+   "rights_url": "https://opt.scupio.com/recweb/optout.aspx?lang=zh-Hant",
    "contact_source": "https://www.bridgewell.com/privacy/",
    "coverage": {
     "taiwan": "https://www.bridgewell.com/bridgewell-pixnet-datacollab/"
    },
    "mode": "manual",
-   "category": "device",
+   "category": "browser",
    "checked": "2026-12-21",
    "instructions": {
-    "en": "Use the cookie control in the affected browser for personalised ads.",
-    "zh-Hans": "在使用的浏览器中操作个性化广告 Cookie 控件。",
-    "zh-Hant": "請在使用的瀏覽器中設定個人化廣告 Cookie。",
-    "pt": "No navegador em causa, consulte a opção sobre cookies de publicidade personalizada."
+    "en": "Opening this link can change the personalised ad cookie. Use it only in the browser you want to opt out and check the result.",
+    "zh-Hans": "打开此链接可能改变个性化广告 Cookie。仅在需要退出的浏览器中打开并核对结果。",
+    "zh-Hant": "開啟此連結可能變更個人化廣告 Cookie。請僅在要退出的瀏覽器中開啟並核對結果。",
+    "pt": "Abrir a ligação pode alterar o cookie de publicidade personalizada. Use apenas o navegador em causa e confirme o resultado."
    }
   },
   "step-baidu": {
@@ -3510,19 +3510,19 @@
    "alias": "Baidu Number",
    "email": "",
    "website": "https://haoma.baidu.com",
-   "rights_url": "https://haoma.baidu.com/",
+   "rights_url": "https://haoma.baidu.com/appeal",
    "contact_source": "https://haoma.baidu.com/privacy/index.html",
    "coverage": {
     "china": "https://www.nxzx.gov.cn/zxgz/sqmy/sqmysejwyh/202508/t20250806_1026527.html"
    },
-   "mode": "manual",
+   "mode": "named",
    "category": "number",
    "checked": "2026-12-21",
    "instructions": {
-    "en": "Review proof needed to correct a phone label before filing an appeal.",
-    "zh-Hans": "号码标记有误时，请先查看申诉证明要求。",
-    "zh-Hant": "號碼標記有誤時，請先查閱申訴證明要求。",
-    "pt": "Consulte a prova exigida para corrigir a identificação de um número."
+    "en": "Choose the personal number appeal for a wrong label. Provide the affected number on Baidu. Check the proof requirements first.",
+    "zh-Hans": "号码标记有误时，请选择个人号码申诉。先核对证明要求，再在百度官网输入本人的号码。",
+    "zh-Hant": "號碼標記有誤時，請選擇個人號碼申訴。先核對證明要求，再在百度官網輸入本人的號碼。",
+    "pt": "Para uma etiqueta errada escolha a contestação de número pessoal. Veja os requisitos de prova antes de introduzir o número na Baidu."
    }
   },
   "step-dianhua": {
@@ -3535,14 +3535,14 @@
    "coverage": {
     "china": "https://www.nxzx.gov.cn/zxgz/sqmy/sqmysejwyh/202508/t20250806_1026527.html"
    },
-   "mode": "manual",
+   "mode": "named",
    "category": "number",
    "checked": "2026-12-21",
    "instructions": {
-    "en": "Use 号码申诉 to dispute a wrong label on your own number.",
-    "zh-Hans": "使用“号码申诉”核查并更正本人号码的错误标记。",
-    "zh-Hant": "使用「号码申诉」核查並更正本人號碼的錯誤標記。",
-    "pt": "Use «号码申诉» para contestar uma etiqueta incorrecta associada ao seu número."
+    "en": "Search your own number on the appeal page. Select the inaccurate label and request a correction. Appeals are free.",
+    "zh-Hans": "请在号码申诉页面查询本人号码，选择错误标记并申请纠正。申诉免费。",
+    "zh-Hant": "請在號碼申訴頁面查詢本人號碼，選擇錯誤標記並申請更正。申訴免費。",
+    "pt": "Pesquise o seu número na página de reclamações e solicite a correcção da etiqueta incorrecta. É gratuito."
    }
   },
   "step-tencent": {
@@ -3550,19 +3550,19 @@
    "alias": "Tencent Mobile Manager",
    "email": "",
    "website": "https://yun.m.qq.com",
-   "rights_url": "https://yun.m.qq.com/",
+   "rights_url": "https://yun.m.qq.com/content.html#1",
    "contact_source": "https://yun.m.qq.com/",
    "coverage": {
     "china": "https://consumer.huawei.com/cn/support/content/zh-cn00729511/"
    },
-   "mode": "manual",
+   "mode": "named",
    "category": "number",
    "checked": "2026-12-21",
    "instructions": {
-    "en": "Use 个人申请 for a mistaken label on your own number. Verify only on the official service.",
-    "zh-Hans": "选择“个人申请”，对本人号码的错误标记提出申诉。只在官方页面验证。",
-    "zh-Hant": "選擇「个人申请」，就本人號碼的錯誤標記提出申訴。只在官方頁面驗證。",
-    "pt": "Use «个人申请» para contestar uma classificação errada do seu número. Faça a verificação no serviço oficial."
+    "en": "Use 个人入口 for your own number. Sign in to QQ yourself before requesting review of a mistaken label.",
+    "zh-Hans": "通过个人入口自行登录 QQ，申请核查本人号码的错误标记。",
+    "zh-Hant": "透過個人入口自行登入 QQ，申請覆核本人號碼的錯誤標記。",
+    "pt": "Use a entrada pessoal e inicie a sessão no QQ para pedir a revisão de uma etiqueta incorrecta no seu número."
    }
   },
   "step-360": {
@@ -3576,51 +3576,51 @@
     "china": "https://consumer.huawei.com/cn/support/content/zh-cn00729511/"
    },
    "mode": "manual",
-   "category": "number",
+   "category": "call",
    "checked": "2026-12-21",
    "instructions": {
-    "en": "Use the official support instructions for a wrong number label. Call from the affected line if required.",
-    "zh-Hans": "按官方客服说明处理本人号码的错误标记。如需电话核验，请用该号码拨打。",
-    "zh-Hant": "按官方客服說明處理本人號碼的錯誤標記。如需電話核實，請使用該號碼致電。",
-    "pt": "Siga as instruções do apoio oficial para corrigir uma classificação errada. Se necessário, telefone a partir do próprio número."
+    "en": "Use 360手机卫士 on the support page. Call from the affected line. Option 1 reviews a nuisance label. Follow the current voice prompts.",
+    "zh-Hans": "请查看客服页的「360手机卫士」，用本人被标记的号码拨打。骚扰推销标记按 1，以实时语音提示为准。",
+    "zh-Hant": "請查閱客服頁的「360手机卫士」，以本人被標記的號碼致電。騷擾推銷標記按 1，以當時語音提示為準。",
+    "pt": "Consulte 360手机卫士 e telefone a partir da linha afectada. A opção 1 trata a etiqueta de chamada indesejada. Siga as instruções da gravação."
    }
   },
   "step-hkjunkcall": {
    "name": "HKJunkCall",
-   "email": "",
+   "email": "privacy@gogolook.com",
    "website": "https://hkjunkcall.com",
    "rights_url": "https://hkjunkcall.com/en/privacy",
    "contact_source": "https://hkjunkcall.com/en/privacy",
    "coverage": {
     "hong_kong": "https://hkjunkcall.com/en/about-us"
    },
-   "mode": "manual",
+   "mode": "named",
    "category": "number",
    "checked": "2026-12-21",
    "instructions": {
-    "en": "Use the privacy or appeal channel for your own number. Ask for review of the specific label.",
-    "zh-Hans": "通过隐私或申诉渠道申请核查本人号码的具体标记。",
-    "zh-Hant": "透過私隱或申訴渠道申請覆核本人號碼的特定標記。",
-    "pt": "Use o canal de privacidade ou reclamação e peça a revisão da etiqueta do seu número."
+    "en": "Request review of your own Hong Kong number. The letter includes the number you enter for this request. Prove ownership only through an agreed secure channel.",
+    "zh-Hans": "申请核查本人的香港号码。邮件会包含你本次输入的号码。只通过双方确认的安全渠道核验。",
+    "zh-Hant": "申請覆核本人的香港號碼。電郵會包含本次輸入的號碼。請只透過雙方確認的安全渠道核實。",
+    "pt": "Peça a revisão do seu número de Hong Kong. A mensagem inclui o número que indicar. Confirme a titularidade apenas num canal seguro."
    }
   },
   "step-whoscall": {
    "name": "Whoscall",
-   "email": "",
+   "email": "service@gogolook.com",
    "website": "https://whoscall.com",
    "rights_url": "https://whoscall.com/zh-hant/blog/articles/323-why_my_phone_number_is_on_Whoscall",
    "contact_source": "https://whoscall.com/zh-hant/blog/articles/323-why_my_phone_number_is_on_Whoscall",
    "coverage": {
     "taiwan": "https://whoscall.com/zh-hant/blog/articles/1789-whoscall-live-caller-id-plus"
    },
-   "mode": "manual",
+   "mode": "named",
    "category": "number",
    "checked": "2026-12-21",
    "instructions": {
-    "en": "Report a personal number label in the app. Proof of control may be required. Check which details can be masked.",
-    "zh-Hans": "在应用中申请移除个人号码标记。可能需要号码归属证明，先确认哪些信息可以遮盖。",
-    "zh-Hant": "透過應用程式申請移除個人號碼標記。可能需要號碼持有人證明，請先確認可遮蓋哪些資料。",
-    "pt": "Solicite a retirada da etiqueta na aplicação. Poderá ser necessária prova de titularidade. Pergunte o que pode ocultar."
+    "en": "Request removal for your personal Taiwan number. The letter includes that number. Support may require proof of ownership. Ask how to submit it securely or use the app.",
+    "zh-Hans": "申请移除本人台湾号码的标记。邮件包含该号码。客服可能要求号码归属证明，请询问安全提交方式或使用应用。",
+    "zh-Hant": "申請移除本人臺灣號碼的標記。信件包含該號碼。客服可能要求號碼持有人證明，請詢問安全提交方式或使用應用程式。",
+    "pt": "Peça a remoção da etiqueta do seu número de Taiwan. A mensagem inclui esse número. Pergunte como comprovar a titularidade em segurança ou use a aplicação."
    }
   }
  },

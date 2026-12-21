@@ -23,8 +23,9 @@ COUNTRIES = {
 }
 TIP = ('Run find for reviewed brokers, evidence and separate self-service steps. '
        'Choose one with letters --match "Lusha Systems, Inc" or forms --match AroundDeal. '
-       'Use business on only to include all current work-contact brokers. Named-only directories '
-       'always require their full name. Never send an old exported draft.')
+       'Use business on only to include all current work-contact brokers. Other requests need the full name. '
+       'Use letters --match NAME --my-number for a number review by email or control NAME for local steps. '
+       'Never send an old exported draft.')
 CHECK = 'Choose the correct location in setup before preparing or sending any requests.'
 BLOCKED = 'No verified route for this request in your current region. No action was taken.'
 
@@ -45,6 +46,66 @@ def region(profile):
     return alias(place) or alias(profile.get('country', ''))
 
 
+def consistent(profile):
+    """A conflicting saved country is a reason to repeat setup before using a route."""
+    place = profile.get('place')
+    return place in PLACES and alias(profile.get('country', '')) in ('', place)
+
+
+def channel(row):
+    if row['mode'] == 'manual':
+        return 'control'
+    return 'letters' if row.get('email') else 'forms'
+
+
+def action(row):
+    command = channel(row)
+    target = row.get('alias', row['name'])
+    flag = ' --my-number' if command == 'letters' and row['category'] == 'number' else ''
+    return command + (' ' if command == 'control' else ' --match ') + '"' + target + '"' + flag
+
+
+def private_form(row):
+    """The person identifies a device or number on the provider's page."""
+    return row.get('regional') and row.get('category') in ('verification', 'number', 'device')
+
+
+def route_ok(row, place):
+    """A missing address must not turn an email into a general-purpose web form."""
+    mode, kind, email = row.get('mode'), row.get('category'), row.get('email')
+    if not isinstance(email, str) or (email and not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', email)):
+        return False
+    if mode == 'work':
+        return kind == 'profile'
+    if mode == 'manual':
+        return not email and kind in ('browser', 'call')
+    if mode != 'named':
+        return False
+    if kind == 'number':
+        return (place == 'china' and not email) or (place in ('hong_kong', 'taiwan') and bool(email))
+    if kind == 'marketing':
+        return (place == 'china' and bool(email)) or (place == 'hong_kong' and not email)
+    if kind in ('listing', 'device'):
+        return place == 'china' and bool(email)
+    if kind == 'contacts':
+        return place == 'taiwan' and bool(email)
+    return not email and (kind == 'directory' or (kind == 'verification' and place == 'china'))
+
+
+def number_email(broker):
+    return broker.get('regional') and broker.get('category') == 'number' and bool(broker.get('email'))
+
+
+def own_number(place, value):
+    """Accept only an explicit international number for the service's own market."""
+    number = re.sub(r'[ -]', '', str(value).strip())
+    pattern = {'hong_kong': r'\+852[2-9][0-9]{7}', 'taiwan': r'\+886[2-9][0-9]{7,8}'}.get(place)
+    if not pattern or not re.fullmatch(pattern, number):
+        raise errors.Oops('Enter your own local number with ' + ('+852' if place == 'hong_kong' else '+886') +
+                          ' and no leading domestic zero. Never enter a verification code.')
+    return number
+
+
 def select(data, place):
     """Project one region from the source. Missing proof means no route, even under an exact match."""
     if place not in PLACES:
@@ -59,8 +120,7 @@ def select(data, place):
         if (key in excluded or not row.get('checked') or not row.get('name')
                 or not all(isinstance(url, str) and url.startswith('https://') for url in urls)
                 or not all(row.get('instructions', {}).get(lang) for lang in ('en', 'zh-Hans', 'zh-Hant', 'pt'))
-                or mode not in ('work', 'named', 'manual') or row.get('email') in data.get('dead', {})
-                or (mode == 'manual' and row.get('email')) or (mode == 'named' and row.get('category') not in ('listing', 'marketing'))):
+                or not route_ok(row, place) or row['email'] in data.get('dead', {})):
             continue
         entry = {k: v for k, v in row.items() if k != 'coverage'}
         found[key] = dict(entry, evidence=evidence, only=[place], regional=True,
@@ -104,14 +164,20 @@ def visible(state, key):
     place = region(profile)
     broker = state['brokers'].get(key, {})
     if place:
-        return place == profile.get('place') and matches(place, key, broker)
-    return not broker.get('regional')
+        return consistent(profile) and matches(place, key, broker)
+    return not key.startswith('step-') and not broker.get('regional')
 
 
 def allowed(state, request):
     """Previous drafts and pending replies cannot cross into or out of a regional campaign."""
     place = region(state.get('profile'))
-    return request.get('regional_place', '') == place and visible(state, request['broker'])
+    key = request['broker']
+    if request.get('regional_place', '') != place or not visible(state, key):
+        return False
+    if key.startswith('step-'):
+        broker = reviewed(place)[key]
+        return request.get('regional_target') == (broker['email'] or broker['rights_url'])
+    return True
 
 
 def require(state, request):
