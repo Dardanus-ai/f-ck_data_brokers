@@ -1566,6 +1566,43 @@ class ReplyTests(FdbCase):
         self.assertEqual(replies.classify('We have received your request and will send you more details shortly.'), 'received')
         self.assertEqual(replies.classify('Thank you for the additional information. We have now deleted your record.'), 'done')
 
+    def test_a_german_reply_that_found_nothing_holds_nothing(self):
+        for text in ('Auf Grundlage der vorliegenden Identifizierungsmerkmale, konnten wir keinen aktiven, auf die u. g. Person eindeutig zuordenbaren Datensatz in unseren aktuell verarbeiteten Beständen feststellen. Mit freundlichen Grüßen',
+                     'Zu Ihrer Person haben wir keine Daten gespeichert.',
+                     'Wir haben zu Ihrer Person keine personenbezogenen Daten gefunden.',
+                     'Es sind keine personenbezogenen Daten zu Ihrer Person gespeichert.',
+                     'Wir konnten in unseren Systemen keine Daten zu Ihnen finden.'):
+            self.assertEqual(replies.classify(text), 'no_record', text)
+        # A demand, a condition, a search still going on, one list only, or a sentence about the letter settles nothing.
+        for text in ('Da Sie keine Anschrift angegeben haben, konnten wir keinen Datensatz zu Ihrer Person finden.',
+                     'Wir konnten keine Daten zu Ihrer Person finden. Bitte senden Sie uns Ihre Anschrift.',
+                     'Bitte teilen Sie uns Ihr Geburtsdatum mit. Ohne diese Angabe konnten wir keine Daten zu Ihrer Person finden.',
+                     'Wir haben noch keine Daten zu Ihrer Person gefunden.',
+                     'Wir haben keine Daten zu Ihrer Anfrage gefunden.',
+                     'Wir haben Ihre Daten nicht außerhalb der EU gespeichert.',
+                     'Wir haben keine Daten zu Ihrer Person außerhalb der EU gespeichert.',
+                     'Wir haben keine Daten zu Ihrer Person in unserer Marketingdatenbank gefunden.',
+                     'Wir haben keine Daten zu Ihrer Person länger als nötig gespeichert.',
+                     'Wir haben Ihre Daten gespeichert.',
+                     'Wir konnten keine Daten zu Ihrer Person finden, solange die Prüfung läuft.'):
+            self.assertNotEqual(replies.classify(text), 'no_record', text)
+        for text in ('wir haben keine ' * 3000, 'da ihre person ' * 3000, 'u. g. ' * 6000, 'wir haben ihre person keine daten ' * 2000):
+            began = time.time()
+            replies.classify(text)
+            self.assertLess(time.time() - began, 20, text[:40])
+
+    def test_a_pointer_to_the_privacy_notice_is_not_their_form(self):
+        pointer = 'For additional information about our privacy practices and your privacy rights, please visit our privacy notice: https://x.com/privacy/'
+        self.assertEqual(replies.classify('Based on the information you provided, we were unable to accurately locate a matching record in our databases. ' + pointer), 'no_record')
+        self.assertNotEqual(replies.classify(pointer), 'use_form')
+        self.assertNotEqual(replies.classify('We were unable to accurately locate a matching record yet.'), 'no_record')
+        for text in ('For more information about how to submit a request, please visit our privacy policy.',
+                     'For further information, please visit our privacy policy to opt out.',
+                     'For more information, please visit our privacy notice: https://x.com/p to submit a request.',
+                     'Please visit our privacy policy.',
+                     pointer + '. To delete your data, please complete our web form.'):
+            self.assertEqual(replies.classify(text), 'use_form', text)
+
     def test_data_not_subject_to_processing_is_no_refusal(self):
         # A Bulgarian DPO's reply: nothing is stored, so nothing is processed. "not subject to" here is about the data,
         # not about a law the company says it is outside of, and the reply must not draw the answer to a refusal.
