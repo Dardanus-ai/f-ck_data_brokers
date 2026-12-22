@@ -25,13 +25,14 @@ def take(state, found):
     old_addresses = {key: broker.get('email') for key, broker in state['brokers'].items()}
     old_subjects = {key: broker.get('request_subject') for key, broker in state['brokers'].items()}
     found = dict(found)  # a newer address from a reply replaces the list's below, in this copy only
+    dead_ends = {(request['broker'], request.get('bounced_to')) for request in state['requests'].values()}
     for key, broker in list(found.items()):
         existing = state['brokers'].get(key, {})
-        if existing.get('moved_to') and (broker.get('email') or '').lower() == existing.get('moved_from', '').lower():
+        if existing.get('moved_to') and (key, existing['moved_to']) not in dead_ends and (broker.get('email') or '').lower() == existing.get('moved_from', '').lower():
             # A reply named a newer address (replies.py) and the list still gives the one they sent us away from.
             broker = found[key] = {**broker, 'email': existing['moved_to'], 'moved_from': existing['moved_from'], 'moved_to': existing['moved_to']}
         state['brokers'][key] = dict(broker) if existing.get('regional') else {**existing, **broker}
-        if 'moved_to' not in broker:  # the list changed the address itself: it is believed again
+        if 'moved_to' not in broker:  # the list changed the address itself, or the newer one bounced: the list is believed again
             state['brokers'][key].pop('moved_from', None)
             state['brokers'][key].pop('moved_to', None)
         state['brokers'][key].pop('left_out', None)

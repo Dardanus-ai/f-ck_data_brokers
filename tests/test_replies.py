@@ -1256,6 +1256,19 @@ class ReplyTests(FdbCase):
         roster.take(self.state, {key: {**listed, 'email': 'dpo@' + domain}})
         self.assertEqual(self.state['brokers'][key]['email'], 'dpo@' + domain)
 
+    def test_a_newer_address_that_bounces_gives_way_to_the_list_again(self):
+        request = self.sent_request('california')
+        key = request['broker']
+        listed = dict(self.state['brokers'][key])
+        newer = 'requests@' + listed['email'].split('@')[1]
+        self.assertEqual(replies.read_reply(self.state, request['ref'], 'This mailbox is not monitored. Please send your request to ' + newer + ' instead.')['kind'], 'moved')
+        tracker.mark_sent(self.state, [request['ref']])
+        replies.read_reply(self.state, request['ref'], 'Your message to ' + newer + ' could not be delivered. The address was not found.')
+        self.assertEqual(request['bounced_to'], newer)
+        roster.take(self.state, {key: listed})
+        broker = self.state['brokers'][key]
+        self.assertEqual((broker['email'], 'moved_to' in broker, 'moved_from' in broker), (listed['email'], False, False), 'a dead address is not kept over the listed one')
+
     def test_moved_reply_preserves_alias_domain_and_clears_via_form_and_form_only_answer_skips_mail_queue(self):
         person.set_profile(self.state, 'Avery Exampleton', 'avery@example.com', 'Sampleville', 'CA', 'USA', 'california', alias_domain='optout.example.net')
         self.state['brokers']['b-1'] = {'name': 'Form Then Move LLC', 'email': 'old@move.example.com', 'website': 'https://move.example.com'}
