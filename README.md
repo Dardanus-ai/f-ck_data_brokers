@@ -124,7 +124,7 @@ Run `python fuck_data_brokers.py setup --mail graph` with the client ID of your 
 
 Run `send` or `inbox` and follow the [Microsoft device sign-in](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-device-code) prompt. The primary signed-in mailbox must match your first address in setup. Use `setup --mail graph --remember` to request offline access and keep a refresh token in your system password manager. For unattended runs you can also supply a current `FDB_GRAPH_ACCESS_TOKEN`. No mailbox password is needed.
 
-API inbox checks cover the Inbox folder and use read-only operations. The same sender and request checks apply as with IMAP. A provider accepting a message starts the reminder clock. It does not prove delivery. If the connection fails during submission, check Sent before retrying. OAuth is available from the CLI only.
+API inbox checks cover the Inbox and spam or junk folders and use read-only operations. The same sender and request checks apply as with IMAP. A provider accepting a message starts the reminder clock. It does not prove delivery. If the connection fails during submission, check Sent before retrying. OAuth is available from the CLI only.
 
 ### Gmail with Google sign-in
 
