@@ -1194,7 +1194,7 @@
   },
   {
    "name": "Datavanta",
-   "email": "sales@datavanta.in",
+   "email": "",
    "website": "https://datavanta.in",
    "rights_url": "https://datavanta.in/data-compliance",
    "evidence": "https://datavanta.in/databases/b2b-and-b2c-database",
@@ -1209,7 +1209,7 @@
    "email": "info@indiabizdata.com",
    "website": "https://www.indiabizdata.com",
    "rights_url": "https://www.indiabizdata.com/opt-out/",
-   "evidence": "https://www.indiabizdata.com/database-category/business-database/",
+   "evidence": "https://www.indiabizdata.com/opt-out/",
    "only": [
     "india"
    ],
@@ -1218,7 +1218,7 @@
   },
   {
    "name": "LeadSetu",
-   "email": "grievance@leadsetu.io",
+   "email": "contact@leadsetu.io",
    "website": "https://leadsetu.io",
    "rights_url": "https://leadsetu.io/remove-my-data",
    "evidence": "https://leadsetu.io/data/decision-makers",

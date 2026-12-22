@@ -79,7 +79,12 @@ class Graph:
                 if path in visited:
                     raise errors.Oops('Microsoft Graph repeated a page of mail.')
                 visited.add(path)
-                page = mailapi.request(self.host, path, self.headers)
+                try:
+                    page = mailapi.request(self.host, path, self.headers)
+                except mailapi.Rejected as problem:
+                    if folder == self.junk and problem.status == 404:  # a mailbox without one still has its inbox read, as over IMAP
+                        break
+                    raise
                 if not isinstance(page.get('value'), list):
                     raise errors.Oops('Microsoft Graph returned no message list.')
                 for item in page['value']:

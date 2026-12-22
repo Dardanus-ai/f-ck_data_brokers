@@ -249,16 +249,16 @@ class BrokerListTests(FdbCase):
         for key, domain in (('more-b2b-datamart', 'b2bdata.co.in'), ('more-datavanta', 'datavanta.in'),
                             ('more-india-biz-data', 'indiabizdata.com'), ('more-leadsetu', 'leadsetu.io')):
             self.assertEqual(found[key], bundled[key], key)
-            self.assertEqual((found[key]['email'].partition('@')[2], found[key]['only'], found[key].get('business', False)), (domain, ['india'], True), key)
+            self.assertEqual((addresses.email_domain(found[key]['website'].replace('https://', 'x@').replace('www.', '')), found[key]['only'], found[key].get('business', False)), (domain, ['india'], True), key)
+        self.assertEqual(found['more-leadsetu']['email'].partition('@')[0], 'contact', 'the grievance address its own pages give')
+        self.assertEqual(found['more-datavanta']['email'], '', 'datavanta.in takes no mail, so its form is the route')
         nepal = found['more-techsalerator']
         self.assertEqual(nepal, bundled['more-techsalerator'])
         self.assertEqual((nepal['email'].partition('@')[2], nepal['only'], nepal.get('business', False)), ('techsalerator.com', ['nepal'], False))
         self.assertEqual(nepal['rights_url'], 'https://techsalerator.com/dont-sell-my-data')
-        for key in ('more-b2b-datamart', 'more-india-biz-data', 'more-leadsetu'):
+        for key in ('more-b2b-datamart', 'more-datavanta', 'more-india-biz-data', 'more-leadsetu'):
             self.assertIn(key, coverage.reviewed('IN'), key)
         self.assertIn('more-techsalerator', coverage.reviewed('NP'))
-        self.assertNotIn('more-datavanta', coverage.reviewed('IN'), 'a sales mailbox is not a batch privacy route')
-        self.assertIn('more-datavanta', coverage.markets()['withheld'])
         looked_at = json.loads(registry.MORE_LIST.read_text(encoding='utf-8'))['looked_at']
         for name in ('Sulekha', 'IndiaMART', 'CIB Nepal', 'Nepal Yellow Pages', 'NepalYP (Nepal Business Directory)', 'BizDire Nepal', 'NepaIndex', 'Birauta.com'):
             self.assertIn(name, looked_at)

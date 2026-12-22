@@ -37,7 +37,7 @@ AUDIENCES = {
     'more-zeotap-data': {'FR', 'DE', 'IT', 'ES', 'GB'},
     'more-zlookup': ALL_STATES | {'US-DC'},
 }
-HELD = {'more-' + s for s in ('arre-st', 'classmates-com', 'clodura-ai', 'datavanta', 'fastbase', 'national-cellular-directory',
+HELD = {'more-' + s for s in ('arre-st', 'classmates-com', 'clodura-ai', 'fastbase', 'national-cellular-directory',
                                'propertyiq', 'wyty', 'zeotap')}
 MAIL = {'more-' + s for s in ('aged-solar-leads', 'egentic', 'sprouts-ai', 'yasni', 'zeotap-data')}
 

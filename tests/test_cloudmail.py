@@ -241,6 +241,17 @@ class GraphTests(FdbCase):
         folders = [call.args[1].split('/mailFolders/')[1].split('/messages')[0] for call in api.call_args_list if '/mailFolders/' in call.args[1]]
         self.assertEqual(folders, ['inbox', 'junkemail'])
 
+    def test_graph_passes_over_a_missing_junk_folder_and_stops_at_any_other_refusal(self):
+        self.sent_request()
+        for refused, results in ((404, [{'value': []}]), (403, [{'value': []}]), (404, [])):  # the last one is the inbox itself
+            answers = [{'mail': 'avery@example.com'}, *results, mailapi.Rejected('graph.microsoft.com', refused, b'')]
+            with self.subTest(status=refused, inbox=not results), mock.patch.object(mailapi, 'request', side_effect=answers):
+                if refused == 404 and results:
+                    self.assertEqual(inbound.inbox(self.state), [])
+                else:
+                    with self.assertRaises(mailapi.Rejected):
+                        inbound.inbox(self.state)
+
     def test_graph_page_link_must_stay_in_the_same_folder(self):
         self.sent_request()
         page = {'value': [], '@odata.nextLink': 'https://graph.microsoft.com' + cloudmail.Graph.inbox + '?$skip=1'}
