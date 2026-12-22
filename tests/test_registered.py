@@ -96,11 +96,18 @@ class RegisteredTests(FdbCase):
         self.run_cli('forms', '--registered')
         self.assertEqual(self.asked(), {'ca-1', 'tx-2', 'more-twin'})
         self.assertIn('all of them', self.run_cli('registered'))
-        self.assertIn('those only', self.run_cli('registered', 'on'))
+        self.assertIn('registered brokers only', self.run_cli('registered', 'on'))
         self.assertTrue(self.state['registered'])
         self.assertIn('not on a registry', self.run_cli('find', 'Reported Only'))
         self.run_cli('registered', 'off')
         self.assertFalse(self.state['registered'])
+
+    def test_before_the_list_is_downloaded_it_says_so(self):
+        self.state['brokers'] = {}
+        shown = self.run_cli('registered', 'on')
+        self.assertIn('You have no broker list yet. Run "brokers" to download it. You write to registered brokers only.', shown)
+        self.assertNotIn('0 of the 0', shown)
+        self.assertTrue(self.state['registered'])
 
     def test_menu_and_mcp(self):
         self.assertIn('registered', [key for key, _, _ in menu.MENU])

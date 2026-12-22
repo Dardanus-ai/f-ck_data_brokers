@@ -806,8 +806,9 @@ def do_registered(state, switch=None):
         print('\n' + now['what'] + '\n\nRight now you write to ' + ('registered brokers only.' if now['registered_only'] else 'all of them.'))
         switch = {'y': 'on', 'n': 'off'}.get(prompts.ask('Write only to registered brokers? (y/n, Enter to leave it as it is)').lower()[:1], '')
     done = roster.registered(state, {'on': True, 'off': False}.get(switch))
-    print(str(done['registered']) + ' of the ' + str(done['brokers']) + ' companies on your list are on a government registry. You write to '
-          + ('those only. Name any other one in full to write to it too.' if done['registered_only'] else 'all of them.')
+    print((str(done['registered']) + ' of the ' + str(done['brokers']) + ' companies on your list are on a government registry.' if done['brokers']
+           else 'You have no broker list yet. Run "brokers" to download it.') + ' You write to '
+          + ('registered brokers only. Name any other one in full to write to it too.' if done['registered_only'] else 'all of them.')
           + ('' if switch else ' Run "registered on" or "registered off" to change it.'))
     if done['removed_drafts']:
         print('Threw away ' + str(done['removed_drafts']) + ' unsent request' + 's' * (done['removed_drafts'] != 1) + ' to brokers on no registry. Anything already sent carries on.')
