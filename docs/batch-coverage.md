@@ -12,7 +12,7 @@ Run `python fuck_data_brokers.py optout-all --preview` to see eligible names, em
 * Missing geographic restrictions never qualify a broker. An EEA-wide preview without a country requires evidence across all 30 countries. The US-wide list requires nationwide coverage. Choosing a state or country adds local entries. **Anywhere else** requires a recognised country or territory. It never means every broker.
 * The source table uses two-letter market codes, plus `US-XX` for a US state or DC and `CA-QC` for Quebec. `CA` means Canada. US nationwide entries apply to states. DC needs its own listing. Market codes, registration IDs and provider names can repeat when the evidence differs.
 
-The review includes **955 distinct service records** across all locations, including 933 available outside the original four markets. A provider can have several routes. The counts below overlap and should not be added together.
+The review includes **959 distinct service records** across all locations, including 937 available outside the original four markets. A provider can have several routes. The counts below overlap and should not be added together.
 
 ## Setup locations
 
@@ -58,7 +58,8 @@ The review includes **955 distinct service records** across all locations, inclu
 | Peru | 3 | 1 | 0 |
 | Uruguay | 2 | 2 | 0 |
 | Israel | 2 | 3 | 0 |
-| India | 4 | 5 | 0 |
+| India | 7 | 5 | 0 |
+| Nepal | 2 | 2 | 0 |
 | Türkiye | 3 | 2 | 0 |
 | South Korea | 3 | 3 | 0 |
 | Singapore | 4 | 4 | 0 |
@@ -173,6 +174,7 @@ These records are excluded until both coverage and a request route are establish
 * **arre.st** — The contact route lists narrow removal conditions. State coverage and a routine opt-out route could not both be verified.
 * **Classmates.com** — The policy describes US users and state privacy rights. A current general removal destination could not be independently confirmed for those markets.
 * **Clodura.AI** — Previously indexed contact directories now return 404. A global contact count does not identify current markets.
+* **Datavanta** — The only published contact is a sales mailbox, which the batch leaves out. Turn business on and name it in letters for an individual request.
 * **Fastbase** — Country counts were indexed, but the directories now redirect to a different product and the cited contact policy failed to load.
 * **National Cellular Directory** — The service notes gaps by state. The listed opt-out page failed a certificate check during review.
 * **PropertyIQ** — The removal form works, but the service advertises millions of US properties without specifying coverage by state or all 50 states.
