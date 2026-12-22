@@ -1584,7 +1584,19 @@ class ReplyTests(FdbCase):
                      'Wir haben keine Daten zu Ihrer Person in unserer Marketingdatenbank gefunden.',
                      'Wir haben keine Daten zu Ihrer Person länger als nötig gespeichert.',
                      'Wir haben Ihre Daten gespeichert.',
-                     'Wir konnten keine Daten zu Ihrer Person finden, solange die Prüfung läuft.'):
+                     'Wir konnten keine Daten zu Ihrer Person finden, solange die Prüfung läuft.',
+                     # Something is held, or the sentence is about something else than what they hold.
+                     'Wir haben keine falschen Daten zu Ihrer Person gespeichert.',
+                     'Wir haben keine weiteren Daten zu Ihrer Person gespeichert.',
+                     'Zu Ihrer Person haben wir keine sensiblen Daten gespeichert.',
+                     'Außer Ihrem Namen haben wir keine Daten zu Ihrer Person gespeichert.',
+                     'Wir haben keine Daten zu Ihrer Person ohne Rechtsgrundlage gespeichert.',
+                     'Es wurden keine Verstöße bei der Verarbeitung Ihrer Daten festgestellt.',
+                     'Es wurden keine Gründe für eine Löschung der Daten zu Ihrer Person gefunden.',
+                     # Still looking, or asking without "bitte".
+                     'Wir haben keine Daten zu Ihrer Person gefunden. Die Prüfung ist noch nicht abgeschlossen.',
+                     'Wir haben keine Daten zu Ihrer Person gefunden. Teilen Sie uns Ihre frühere Anschrift mit.',
+                     'Wir haben keine Daten zu Ihrer Person gefunden. Können Sie uns Ihr Geburtsdatum nennen?'):
             self.assertNotEqual(replies.classify(text), 'no_record', text)
         for text in ('wir haben keine ' * 3000, 'da ihre person ' * 3000, 'u. g. ' * 6000, 'wir haben ihre person keine daten ' * 2000):
             began = time.time()

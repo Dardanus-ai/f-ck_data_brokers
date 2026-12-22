@@ -81,19 +81,28 @@ KEPT = r'(?:stored|held|processed|used|kept|retained|maintained)'
 # What a broker's reply usually means. Checked in this order; the first match wins.
 # A German reply that nothing about you was found: "konnten wir keinen aktiven, auf die u. g. Person eindeutig zuordenbaren
 # Datensatz in unseren aktuell verarbeiteten Beständen feststellen". No other rule here reads German, so nothing else would
-# catch a demand beside it: the whole reply is passed over, and stays unclear, when it asks for details or a form, or when
-# its search waits on something ("da Sie keine Anschrift angegeben haben, konnten wir ..."). The sentence has to be about
-# you, not your request, and about all they hold: "noch keine", "nur", "außerhalb der EU" and one marketing list say less.
-# A point after one letter ("u. g.", "z. B.") does not end the sentence.
+# catch a demand beside it: the whole reply is passed over, and stays unclear, when it asks for details or a form, is still
+# looking, takes something back ("jedoch"), or when its search waits on something ("da Sie keine Anschrift angegeben haben").
+# The sentence is spelled out word by word: "keine falschen Daten", "keine weiteren Daten", "keine Verstöße ... Ihrer Daten
+# festgestellt", "außer Ihrem Namen haben wir keine Daten" and one list only all say that something is held.
+# A point after one letter ("u. g.", "z. B.") does not end the sentence. "keine" is looked for first, so that a reply in
+# another language costs one look.
 GERMAN = r'(?:[^.!?;]|(?<=\b[a-zäöü])\.)'
+GERMAN_YOU = r'(?:(?:zu|über|von) (?:ihrer person|ihnen|sie) )'
+GERMAN_WHERE = r'(?:(?:in|unter) unse?re[mn] (?:aktuell )?(?:verarbeiteten )?(?:systeme?n?|beständen|datenbeständen|datenbestand|datenbank(?:en)?) )'
 NOTHING_IN_GERMAN = (
-    r'^(?!.*\b(?:bitten?|benötigen|brauchen|erforderlich)\b' + GERMAN + r'{0,160}?(?:anschrift|adresse|geburtsdatum|ausweis|formular|identität|nachweis|angaben|informationen|nummer|link)\w*)'
+    r'^(?=.*\bkeine)'
+    r'(?!.*\b(?:bitten?|benötigen|brauchen|erforderlich|(?:können|könnten|senden|schicken|teilen|nennen|geben|füllen|reichen|übermitteln|bestätigen|klicken|nutzen) sie)\b'
+    + GERMAN + r'{0,160}?(?:anschrift|adresse|geburtsdatum|ausweis|formular|identität|nachweis|angaben|informationen|nummer|link)\w*)'
     r'(?!.*\b(?:da|weil|ohne|wenn|falls|sofern|solange|bevor)\b' + GERMAN + r'{0,160}?\b(?:(?:konnten|können|haben) wir|wir (?:konnten|können|haben))\b)'
-    r'.*?\b(?=' + GERMAN + r'{0,300}?\b(?:person|ihnen|über sie|ihre[mnrs]?)\b)'
-    r'(?!' + GERMAN + r'{0,300}?\b(?:noch|bisher|bislang|derzeit nur|nur|länger|außerhalb|ausserhalb|außer|ausser|dritten?|marketing\w*|werbe\w*|newsletter\w*|(?:zu|über|bezüglich) ihre[mnrs]? (?:anfrage|antrag|anliegen|e-?mail|nachricht|schreiben))\b)'
-    r'(?:(?:zu|über|von|unter) (?:ihrer person|ihnen|sie|ihre[mnr] (?:namen|daten|angaben)) )?'
-    r'(?:konnten wir|wir konnten|haben wir|wir haben|(?:es )?(?:sind|wurden)) ' + GERMAN + r'{0,80}?\bkeine[nr]? ' + GERMAN + r'{0,140}?'
-    r'\b(?:datens(?:atz|ätze)|daten|eintr(?:ag|äge)|informationen)\b' + GERMAN + r'{0,120}?\b(?:feststellen|finden|ermitteln|festgestellt|gefunden|ermittelt|gespeichert)(?= *(?:[.!;]|$))')
+    r'(?!.*\b(?:noch nicht|wir prüfen|prüfen wir|jedoch|allerdings|aber)\b)'
+    r'(?:.*?(?:[.!?;:]|\b(?:herr|frau|damen und herren|guten tag|hallo)\b[^.!?;:,]{0,60},) )??'
+    r'(?=' + GERMAN + r'{0,300}?\b(?:person|ihnen|über sie)\b)'
+    r'(?:(?:auf (?:grundlage|basis)|anhand) der (?:von ihnen )?(?:vorliegenden|angegebenen|genannten|übermittelten) [a-zäöüß-]{1,40},? )?' + GERMAN_YOU + r'?'
+    r'(?:konnten wir|wir konnten|haben wir|wir haben|(?:es )?(?:sind|wurden)) (?:' + GERMAN_YOU + '|' + GERMAN_WHERE + r'){0,2}keine[nr]? '
+    r'(?:(?:aktiven?|personenbezogenen?|persönlichen?|passenden?|entsprechenden?|übereinstimmenden?),? |auf (?:die|ihre) (?:[uo]\. ?g\. |(?:oben |unten )?genannte )?person (?:eindeutig )?(?:zuordenbaren|bezogenen) ){0,3}'
+    r'(?:datens(?:atz|ätze)|daten|eintr(?:ag|äge)|informationen) (?:' + GERMAN_YOU + '|' + GERMAN_WHERE + r'){0,2}'
+    r'(?:feststellen|finden|ermitteln|festgestellt|gefunden|ermittelt|gespeichert)(?= *(?:[.!;]|$))')
 REPLY_RULES = [
     ('bounced', r'\b(?:undeliverable|delivery (?:status notification|has failed|failed|incomplete)|could ?n[o\']t be delivered|undelivered mail returned|failed permanently|host or domain name not found|address (?:not found|couldn\'?t be found)|mailbox (?:unavailable|not found|is full)|user unknown|no such (?:user|recipient|address)|recipient address rejected|mailer-daemon)\b'),
     # A deletion they state. "Processed" and "completed" say less and are read further down, after the demands.
