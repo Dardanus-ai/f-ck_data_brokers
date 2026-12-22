@@ -272,8 +272,8 @@ class BrokerListTests(FdbCase):
         key = 'more-latest-mailing-database'
         self.assertEqual(found[key], bundled[key])
         self.assertEqual((found[key]['email'].partition('@')[2], found[key]['email'].partition('@')[0], found[key]['only'], found[key].get('business', False)),
-                         ('latestdatabase.com', 'privacy', ['bhutan'], True))
-        self.assertEqual(found[key]['rights_url'], 'https://www.latestdatabase.com/privacy-policy')
+                         ('latestdatabase.com', 'remove', ['bhutan'], False), 'it sells consumer records for Bhutan too, so it is not left off as a work-contact seller')
+        self.assertEqual(found[key]['rights_url'], 'https://www.latestdatabase.com/opt-out')
         self.assertIn(key, coverage.reviewed('BT'))
         self.assertNotIn(key, coverage.reviewed('NP'))
 

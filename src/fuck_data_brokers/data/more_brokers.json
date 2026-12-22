@@ -1242,14 +1242,13 @@
   },
   {
    "name": "Latest Mailing Database",
-   "email": "privacy@latestdatabase.com",
+   "email": "remove@latestdatabase.com",
    "website": "https://www.latestdatabase.com",
-   "rights_url": "https://www.latestdatabase.com/privacy-policy",
-   "evidence": "https://www.latestdatabase.com/bhutan-b2b-list",
+   "rights_url": "https://www.latestdatabase.com/opt-out",
+   "evidence": "https://www.latestdatabase.com/bhutan-email-lists",
    "only": [
     "bhutan"
    ],
-   "business": true,
    "checked": "2026-12-22"
   },
   {

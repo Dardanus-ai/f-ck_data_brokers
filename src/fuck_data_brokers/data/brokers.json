@@ -6563,13 +6563,12 @@
    "website": "https://latchmedia.co.uk"
   },
   "more-latest-mailing-database": {
-   "business": true,
-   "email": "privacy@latestdatabase.com",
+   "email": "remove@latestdatabase.com",
    "name": "Latest Mailing Database",
    "only": [
     "bhutan"
    ],
-   "rights_url": "https://www.latestdatabase.com/privacy-policy",
+   "rights_url": "https://www.latestdatabase.com/opt-out",
    "source": "reported, with evidence",
    "website": "https://www.latestdatabase.com"
   },
