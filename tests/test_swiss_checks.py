@@ -24,3 +24,30 @@ class ListingChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             checks.record(state, 'broker', '', 'deleted')
         self.assertEqual(state, {})
+
+    @patch.object(checks.clock, 'now')
+    def test_deadline_and_repeat(self, now):
+        state = {}
+        now.return_value = 100
+        checks.record(state, 'second', '', 'absent')
+        checks.record(state, 'first', '', 'uncertain', days=2)
+        now.return_value += 2 * checks.clock.DAY - 1
+        self.assertEqual(checks.due(state), [])
+        now.return_value += 1
+        self.assertEqual(checks.due(state), ['first'])
+        checks.set_interval(state, 'second', 3)
+        now.return_value += checks.clock.DAY
+        self.assertEqual(checks.due(state), ['first', 'second'])
+        checks.record(state, 'first', '', 'present')
+        self.assertEqual(checks.due(state), ['second'])
+        now.return_value += 2 * checks.clock.DAY
+        self.assertEqual(checks.due(state), ['second', 'first'])
+
+    def test_interval_validation(self):
+        state = {}
+        for days in [True, 0, 3651, 1.1, '10']:
+            with self.assertRaises(ValueError):
+                checks.record(state, 'broker', '', 'present', days)
+        with self.assertRaises(ValueError):
+            checks.set_interval(state, 'unknown', 3)
+        self.assertEqual(state, {})
