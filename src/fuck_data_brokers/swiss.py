@@ -31,9 +31,61 @@ def directory():
     return result
 
 
+def draft(state, key, language, kind):
+    from .swiss_letters import render
+    from datetime import date
+
+    name, target, source = directory()[key]
+    print(f'{name}\nDestination: {target}\nSource: {source}\nRequest: {kind} / {language}')
+    print('The recipient may have no prior record of you. Check the destination first.')
+    if input(f'Type {key} to prepare one local draft: ').strip() != key:
+        print('Cancelled.')
+        return
+    subject, body = render(input('Full name: '), input('One known email address: '),
+                           name, language, kind)
+    state.setdefault('drafts', {}).setdefault(key, []).append(
+        dict(date=date.today().isoformat(), target=target, kind=kind, language=language,
+             subject=subject, body=body))
+    print(f'Unsent draft for {target}\n{subject}\n\n{body}')
+
+
 def main(argv=None):
+    import getpass
+    import sys
+    import warnings
+    from pathlib import Path
+    from .errors import Oops
     parser = argparse.ArgumentParser(description='Swiss broker review, offline')
-    parser.add_argument('action', nargs='?', default='list', choices=['list'])
-    parser.parse_args(argv)
-    for key, (name, destination, source) in directory().items():
-        print(f'{key:14} {name} | {destination}\n  {source}')
+    actions = parser.add_subparsers(dest='action')
+    actions.add_parser('list')
+    routes = directory()
+    request = actions.add_parser('draft', help='Approve one recipient and print a draft')
+    request.add_argument('broker', choices=routes)
+    request.add_argument('--language', choices=['de', 'fr', 'it'], default='de')
+    request.add_argument('--kind', choices=['access', 'suppression', 'deletion'], default='access')
+    args = parser.parse_args(argv)
+    if args.action in (None, 'list'):
+        for key, (name, destination, source) in routes.items():
+            print(f'{key:14} {name} | {destination}\n  {source}')
+        return 0
+    path = Path.home() / '.broker-review-ch' / 'records.enc'
+    try:
+        from .swiss_vault import vault
+        if not (sys.stdin.isatty() and sys.stdout.isatty()):
+            raise Oops('Use an interactive terminal without output redirection.')
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', getpass.GetPassWarning)
+            password = getpass.getpass('Vault passphrase: ')
+            if not path.exists():
+                if len(password.strip()) < 14 or getpass.getpass('Repeat passphrase: ') != password:
+                    raise Oops('Choose at least 14 characters and enter the same passphrase twice.')
+        with vault(path, password) as state:
+            draft(state, args.broker, args.language, args.kind)
+        return 0
+    except ImportError:
+        print('Install cryptography with python -m pip install "cryptography>=44".')
+    except (Oops, ValueError, OSError, getpass.GetPassWarning) as problem:
+        print(problem)
+    except (EOFError, KeyboardInterrupt):
+        print('Cancelled.')
+    return 1
