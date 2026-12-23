@@ -6,13 +6,13 @@ requires = ["hatchling>=1.27", "hatch-fancy-pypi-readme>=24"]
 build-backend = "hatchling.build"
 
 [project]
-name = "fuck-data-brokers"
-description = "Make data brokers delete you: legal deletion letters, form help, reply reading and chasing. No dependencies."
+name = "broker-review-ch"
+description = "Offline Swiss broker review and manual request drafting"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "The fuck_data_brokers contributors" }]
 requires-python = ">=3.8"
-dependencies = []
+dependencies = ["cryptography>=44"]
 keywords = ["privacy", "data brokers", "opt-out", "deletion request", "ccpa", "gdpr", "mcp"]
 classifiers = [
     "Environment :: Console",
@@ -24,7 +24,7 @@ classifiers = [
 dynamic = ["version", "readme"]
 
 [project.scripts]
-fuck-data-brokers = "fuck_data_brokers.cli:main"
+broker-review-ch = "fuck_data_brokers.cli:main"
 
 [project.urls]
 Homepage = "https://databrokers.dev/"

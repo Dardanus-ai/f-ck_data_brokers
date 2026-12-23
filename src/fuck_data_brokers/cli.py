@@ -60,6 +60,11 @@ EPILOGS = {'optout': 'Replace the brackets in your own copy. Contact only a veri
 
 
 def main(argv=None):
+    from .swiss import main as swiss_main
+    return swiss_main(argv)
+
+
+def upstream_main(argv=None):
     try:
         return run_cli(argv)
     except errors.QuitRequested:
