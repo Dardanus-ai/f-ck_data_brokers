@@ -76,6 +76,11 @@ def main(argv=None):
     request.add_argument('--kind', choices=['access', 'suppression', 'deletion'], default='access')
     from . import swiss_dashboard
     swiss_dashboard.configure(actions, routes)
+    scan = actions.add_parser('scan', help='Preview local mail indicators without saving')
+    scan.add_argument('files', nargs='+', type=Path)
+    scan.add_argument('--save', action='store_true', help='Offer to merge indicators into the vault')
+    forget = actions.add_parser('forget-mail', help='Remove saved scan evidence for one broker')
+    forget.add_argument('broker', choices=routes)
     args = parser.parse_args(argv)
     if args.action in (None, 'list'):
         for key, (name, destination, source) in routes.items():
@@ -83,6 +88,13 @@ def main(argv=None):
         return 0
     path = Path.home() / '.broker-review-ch' / 'records.enc'
     try:
+        from . import swiss_evidence
+        if args.action == 'scan':
+            print('Email indicators are unverified. No links will open.')
+            found = swiss_evidence.scan(args.files, routes)
+            if not args.save or not found:
+                print('Nothing saved.')
+                return 0
         from .swiss_vault import vault
         if not (sys.stdin.isatty() and sys.stdout.isatty()):
             raise Oops('Use an interactive terminal without output redirection.')
@@ -93,7 +105,18 @@ def main(argv=None):
                 if len(password.strip()) < 14 or getpass.getpass('Repeat passphrase: ') != password:
                     raise Oops('Choose at least 14 characters and enter the same passphrase twice.')
         with vault(path, password) as state:
-            if args.action == 'draft':
+            if args.action == 'scan':
+                if input('Type save to keep dates, reason codes and fingerprints: ') == 'save':
+                    count = swiss_evidence.merge(state, found)
+                    print('New matches:', count)
+                    swiss_dashboard.show(state, routes)
+                else:
+                    print('Nothing saved.')
+            elif args.action == 'forget-mail':
+                if input('Type the provider key to remove its mail clues: ') == args.broker:
+                    state.get('mail', {}).pop(args.broker, None)
+                    print('Removed mail clues for', args.broker)
+            elif args.action == 'draft':
                 draft(state, args.broker, args.language, args.kind)
             else:
                 swiss_dashboard.run(args, state, routes)

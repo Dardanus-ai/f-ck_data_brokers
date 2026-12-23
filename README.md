@@ -19,6 +19,49 @@ On macOS or Linux use python3 to create the environment and .venv/bin/python to 
 The directory shows market evidence and a destination for each provider. Confirm the current contact on the official website.
 A market match does not establish that a provider holds your data.
 
+## Discover possible data holders from existing mail
+
+Use an export of received messages. Keep personal and business exports separate.
+Select local files outside the repository. Avoid shared folders and network paths.
+These PowerShell examples assume that you completed the setup above.
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+& $py fuck_data_brokers.py scan "C:\Mail\Inbox.mbox" "C:\Mail\notice.eml"
+& $py fuck_data_brokers.py scan "C:\Mail\Inbox.mbox" --save
+& $py fuck_data_brokers.py dashboard
+& $py fuck_data_brokers.py history az
+& $py fuck_data_brokers.py forget-mail az
+```
+
+The preview needs no vault. It shows up to five example message numbers per provider,
+counted from one across the input files. Reuse the same file order to find the same numbers.
+Only use --save after review. Type save at the prompt. The vault stores per-provider
+fingerprints for deduplication, dates and reason codes. It excludes sender addresses, subject lines,
+bodies, URLs and file names from the scan. Other commands store separately entered details.
+Repeated matching exports merge. Changed content can produce a new fingerprint.
+Use forget-mail to remove a provider's scan results while retaining its other records.
+
+| Assessment | How to interpret it |
+|---|---|
+| sender clue | The From domain matches. Check the original message for authenticity and relevance. |
+| indirect clue | A link, unsubscribe destination or company name matches. Read the surrounding text. |
+| listed | You recorded a public listing. Verify that it refers to you. |
+| reported held | You recorded a positive reply with report PROVIDER held. |
+| review conflict | A listing is present alongside a negative search or deletion claim. Compare dates and identifiers. |
+| review reply | Check the scope of the broker's latest statement. |
+| unknown | There is insufficient evidence. |
+
+The notice-context tag indicates privacy or source terminology in the same message in English,
+German, French or Italian. It does not establish who shared information. Forwarded mail, quoted
+text, spoofed senders and links in signatures can produce false matches. The scanner does not
+authenticate senders or identify the specific person in a record. It cannot query private databases.
+
+The scanner accepts regular .eml and standard From-delimited .mbox files. It skips oversized
+messages (over 8 MiB), ignores attachments and reads up to 256 Ki characters of decoded body
+text per message. Malformed exports may lead to incomplete results. No scan opens links,
+sends requests or grants access to a mailbox.
+
 ## Check before contacting a provider
 
 Use the same Python executable and script with the arguments below. Replace local with a key from list.
