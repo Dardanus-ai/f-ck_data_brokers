@@ -19,3 +19,14 @@ class SwissLetters(unittest.TestCase):
             args[i] = value
             with self.assertRaises(ValueError):
                 render(*args)
+
+    def test_each_draft_has_one_purpose(self):
+        articles = {'access': '25', 'suppression': '30', 'deletion': '32'}
+        for language in ('de', 'fr', 'it'):
+            for kind, article in articles.items():
+                with self.subTest(language=language, kind=kind):
+                    subject, body = render('Test', 'test@example.org', 'Probe AG', language, kind)
+                    for text in (subject, body):
+                        self.assertIn(article, text)
+                        for other in set(articles.values()) - {article}:
+                            self.assertNotIn(other, text)

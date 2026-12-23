@@ -14,6 +14,37 @@ _FRAME = {
 }
 
 _REQUESTS = {
+    'suppression': {
+        'de': ('Werbesperre gemäss Art. 30 DSG',
+               'Gemäss Art. 30 Abs. 2 Bst. b des Schweizer DSG widerspreche ich der Nutzung '
+               'und Weitergabe meiner Personendaten zu Werbezwecken. Bitte richten Sie eine '
+               'dauerhafte Werbesperre ein. Speichern Sie dafür nur die nötigen Angaben. '
+               'Bitte bestätigen Sie die Sperre.'),
+        'fr': ('Opposition à la prospection selon l’art. 30 LPD',
+               'Selon l’art. 30, al. 2, let. b de la LPD suisse, je m’oppose à l’utilisation '
+               'et à la communication de mes données personnelles à des fins publicitaires. '
+               'Veuillez inscrire durablement mes coordonnées sur votre liste d’opposition, '
+               'en conservant uniquement les données nécessaires à cette fin. Merci de confirmer cette mesure.'),
+        'it': ('Opposizione alla pubblicità ai sensi dell’art. 30 LPD',
+               'Ai sensi dell’art. 30 cpv. 2 lett. b della LPD svizzera, mi oppongo all’uso '
+               'e alla comunicazione dei miei dati personali a fini pubblicitari. '
+               'Vi chiedo di confermare il blocco permanente della pubblicità e di conservare '
+               'a tale scopo solo i dati necessari.'),
+    },
+    'deletion': {
+        'de': ('Löschgesuch gemäss Art. 32 DSG',
+               'Gestützt auf Art. 32 Abs. 2 Bst. c des Schweizer DSG bitte ich Sie, meine '
+               'Personendaten zu löschen und mir die Löschung zu bestätigen. Falls Sie Daten '
+               'behalten, teilen Sie mir bitte mit, welche Daten Sie aus welchem Grund und wie lange aufbewahren.'),
+        'fr': ('Demande d’effacement selon l’art. 32 LPD',
+               'En vertu de l’art. 32, al. 2, let. c de la LPD suisse, je vous prie d’effacer '
+               'mes données personnelles et de me confirmer cet effacement. Si vous conservez '
+               'certaines données, veuillez préciser lesquelles, pour quel motif et pour quelle durée.'),
+        'it': ('Richiesta di cancellazione ai sensi dell’art. 32 LPD',
+               'Ai sensi dell’art. 32 cpv. 2 lett. c della LPD svizzera, vi chiedo di cancellare '
+               'i miei dati personali e di confermarmi la cancellazione. Se conservate alcuni dati, '
+               'vi prego di specificare quali, per quale motivo e per quanto tempo.'),
+    },
     'access': {
         'de': ('Auskunftsgesuch gemäss Art. 25 DSG',
                'Bitte teilen Sie mir gemäss Art. 25 des Schweizer Datenschutzgesetzes mit, ob Sie '
