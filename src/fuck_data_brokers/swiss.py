@@ -21,6 +21,13 @@ ROUTES = {
 }
 
 
+CREDIT = {
+    'crif': ('CRIF AG', 'https://www.crif.ch/privatpersonen/selbstauskunft/selbstauskunft-beantragen/'),
+    'dnb': ('Dun & Bradstreet Schweiz AG', 'https://www.dnb.com/de-ch/warum-dnb/datenschutz/'
+            'ihre-rechte-als-betroffener/selbstauskunft-widerspruch/selbstauskunft-privatperson.html'),
+}
+
+
 def directory():
     reviewed = coverage.reviewed('CH')
     result = {}
@@ -28,6 +35,8 @@ def directory():
         row = reviewed.get(ref)
         if row and (row['email'] or row['rights_url']) == destination:
             result[key] = (row['name'], destination, row['evidence'])
+    for key, (name, url) in CREDIT.items():
+        result[key] = (name, url, 'Manual credit report request only. Verify identity on the official site.')
     return result
 
 
@@ -35,6 +44,8 @@ def draft(state, key, language, kind):
     from .swiss_letters import render
     from datetime import date
 
+    if key in CREDIT and kind != 'access':
+        raise ValueError('Use access first. Review the credit report before requesting corrections.')
     name, target, source = directory()[key]
     print(f'{name}\nDestination: {target}\nSource: {source}\nRequest: {kind} / {language}')
     print('The recipient may have no prior record of you. Check the destination first.')

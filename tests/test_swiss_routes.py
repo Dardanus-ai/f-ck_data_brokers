@@ -19,3 +19,9 @@ class Routes(unittest.TestCase):
             for _ in range(2):
                 swiss.draft(state, 'local', 'de', 'access')
         self.assertEqual(len(state['drafts']['local']), 1)
+
+    def test_credit_manual_access(self):
+        for key in ['crif', 'dnb']:
+            self.assertTrue(swiss.directory()[key][1].startswith('https://'))
+            with self.assertRaises(ValueError):
+                swiss.draft({}, key, 'de', 'deletion')
