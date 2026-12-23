@@ -74,6 +74,8 @@ def main(argv=None):
     request.add_argument('broker', choices=routes)
     request.add_argument('--language', choices=['de', 'fr', 'it'], default='de')
     request.add_argument('--kind', choices=['access', 'suppression', 'deletion'], default='access')
+    from . import swiss_dashboard
+    swiss_dashboard.configure(actions, routes)
     args = parser.parse_args(argv)
     if args.action in (None, 'list'):
         for key, (name, destination, source) in routes.items():
@@ -91,7 +93,10 @@ def main(argv=None):
                 if len(password.strip()) < 14 or getpass.getpass('Repeat passphrase: ') != password:
                     raise Oops('Choose at least 14 characters and enter the same passphrase twice.')
         with vault(path, password) as state:
-            draft(state, args.broker, args.language, args.kind)
+            if args.action == 'draft':
+                draft(state, args.broker, args.language, args.kind)
+            else:
+                swiss_dashboard.run(args, state, routes)
         return 0
     except ImportError:
         print('Install cryptography with python -m pip install "cryptography>=44".')

@@ -5,3 +5,7 @@ dist/
 *.egg-info/
 update.txt
 message.txt
+
+.venv/
+*.enc
+*.enc.lock
